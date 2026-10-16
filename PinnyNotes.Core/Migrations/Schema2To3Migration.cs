@@ -31,7 +31,24 @@ public class Schema2To3Migration : SchemaMigration
         RENAME COLUMN Tool_ColorState TO Tool_ColourState;
 
         -- Create Notes Table
-        CREATE TABLE IF NOT EXISTS {NoteRepository.TableName}
-            {NoteRepository.TableSchema};
+        CREATE TABLE IF NOT EXISTS Notes
+        (
+            Id                  INTEGER     NOT NULL    PRIMARY KEY AUTOINCREMENT,
+
+            Content             TEXT        NOT NULL,
+
+            X                   REAL        NOT NULL,
+            Y                   REAL        NOT NULL,
+            Width               REAL        NOT NULL,
+            Height              REAL        NOT NULL,
+
+            GravityX            INTEGER     NOT NULL,
+            GravityY            INTEGER     NOT NULL,
+
+            ThemeColourScheme   TEXT        NOT NULL,
+
+            IsPinned            INTEGER     NOT NULL,
+            IsOpen              INTEGER     NOT NULL
+        );
     ";
 }
