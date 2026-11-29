@@ -74,10 +74,13 @@ public class ReminderService
     {
         DateTime? nextReminderTrigger = await _noteRepository.GetNextReminderTrigger();
 
-        if (nextReminderTrigger is not null)
+        if (nextReminderTrigger is null)
         {
-            SetReminder(nextReminderTrigger.Value);
+            ClearTimer();
+            return;
         }
+
+        SetReminder(nextReminderTrigger.Value);
     }
 
     private void SetReminder(DateTime reminderTrigger)
