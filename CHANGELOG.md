@@ -1,19 +1,17 @@
 # Change Log
 
 
-## v1.18.0 - Pending
+## v1.18.0 - 29/11/2026
 
 ### Added
 - Start with Windows setting.
 - Customisable title bar.
 - Minimise and Maximise title bar buttons.
 - Reminders
-- 
 
 ### Changed
 - Moved colours menu items into a sub menu.
 - Minimum size of scroll bars.
-- 
 
 ### Fixed
 - Hash tool hashing entire text rather than selected.
@@ -24,7 +22,6 @@
 - Crash when URL decode on text with malformed escapes.
 - Update check never triggering on fresh installs.
 - NoteWindow not unsubscribing when closed.
-- 
 
 
 ## v1.17.0 - 10/03/2026
