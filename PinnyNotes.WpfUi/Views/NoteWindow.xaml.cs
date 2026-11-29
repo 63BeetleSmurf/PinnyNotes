@@ -47,6 +47,7 @@ public partial class NoteWindow : Window
 
         Activated += Window_Activated;
         Closing += Window_Closing;
+        Closed += Window_Closed;
         Deactivated += Window_Deactivated;
         MouseDown += NoteWindow_MouseDown;
         MouseEnter += Window_MouseEnter;
@@ -160,6 +161,12 @@ public partial class NoteWindow : Window
     private async void Window_Closing(object? sender, CancelEventArgs e)
     {
         e.Cancel = await _viewModel.CloseNote();
+    }
+
+    private async void Window_Closed(object? sender, EventArgs e)
+    {
+        _noteSettings.PropertyChanged -= OnNoteSettingsChanged;
+        _messengerService.Unsubscribe<WindowActionMessage>(OnWindowActionMessage);
     }
 
     private void OnWindowActionMessage(WindowActionMessage message)

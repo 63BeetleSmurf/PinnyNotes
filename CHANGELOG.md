@@ -23,6 +23,7 @@
 - Crash when Base64 Decode used on non base64 data.
 - Crash when URL decode on text with malformed escapes.
 - Update check never triggering on fresh installs.
+- NoteWindow not unsubscribing when closed.
 - 
 
 
