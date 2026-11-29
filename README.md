@@ -94,3 +94,9 @@ Pinny Notes is developed in my spare time. If you find it helpful, please consid
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/63BeetleSmurf)
 
 Every bit of support is appreciated 🙏
+
+## Forking
+
+You’re welcome to fork Pinny Notes and describe your project as a fork of Pinny Notes.
+
+If you publish a modified release, please give it a distinct name and make clear that it’s independently maintained.
