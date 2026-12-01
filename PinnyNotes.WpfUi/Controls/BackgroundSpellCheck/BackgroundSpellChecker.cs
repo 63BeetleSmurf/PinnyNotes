@@ -12,15 +12,21 @@ public class BackgroundSpellChecker : IDisposable
 
     public BackgroundSpellChecker(string languageTag)
     {
+        // TODO: Add IsAvailable property so NoteWindow can send message when spell check is unavailable.
+
         ISpellCheckerFactory factory = (ISpellCheckerFactory)new SpellCheckerFactoryCoClass();
 
         factory.IsSupported(languageTag, out bool isSupported);
         if (!isSupported)
-            throw new InvalidOperationException($"Language '{languageTag}' is not supported by Windows Spell Checker.");
+        {
+            return; // No supported language found.
+        }
 
         factory.CreateSpellChecker(languageTag, out _spellChecker);
         if (_spellChecker is null)
-            throw new InvalidOperationException($"Failed to create spell checker for language '{languageTag}'.");
+        {
+            return; // Problem creating spell checker.
+        }
     }
 
     public List<BackgroundSpellingError> CheckText(string text)

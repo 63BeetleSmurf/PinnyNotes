@@ -1,6 +1,12 @@
 # Change Log
 
 
+## v1.18.1 - 01/12/2026
+
+### Fixed
+- Note windows not opening when spell checker cant initialize.
+
+
 ## v1.18.0 - 29/11/2026
 
 ### Added
