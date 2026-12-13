@@ -284,13 +284,18 @@ public partial class NoteTextBoxControl : TextBox
 
     public new int LineCount()
     {
-        int count;
-        if (HasSelectedText)
-            count = GetLineIndexFromCharacterIndex(SelectionStart + SelectionLength)
-                - GetLineIndexFromCharacterIndex(SelectionStart)
-                + 1;
-        else
-            count = GetLineIndexFromCharacterIndex(Text.Length) + ((NewLineAtEnd) ? 0 : 1);
+        bool hasSelectedText = HasSelectedText;
+        string text = hasSelectedText ? SelectedText : Text;
+        int count = 1;
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '\r' || (text[i] == '\n' && (i == 0 || text[i - 1] != '\r')))
+                count++;
+        }
+
+        if (!hasSelectedText && NewLineAtEnd && text.EndsWith(Environment.NewLine, StringComparison.Ordinal))
+            count--;
+
         return count;
     }
 
@@ -823,7 +828,7 @@ public partial class NoteTextBoxControl : TextBox
 
             // Find the end line by making sure it ends with a new line
             int endLineIndex = GetLineIndexFromCharacterIndex(selectionEnd);
-            int lineCount = LineCount();
+            int lineCount = base.LineCount;
             while (endLineIndex < lineCount - 1 && !GetLineText(endLineIndex).Contains(Environment.NewLine))
                 endLineIndex++;
             selectionEnd = GetCharacterIndexFromLineIndex(endLineIndex) + GetLineLength(endLineIndex) - Environment.NewLine.Length;
