@@ -37,18 +37,20 @@
         <Border>
             <DockPanel LastChildFill="True">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <TextBox x:Name="HourTextBox" Width="75" Text="{Binding TriggerHour, Mode=TwoWay}" />
+                    <TextBox x:Name="HourTextBox" Width="75" Text="{Binding TriggerHour, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock Text=":"/>
-                    <TextBox x:Name="MinuteTextBox" Width="75" Text="{Binding TriggerMinute, Mode=TwoWay}" />
+                    <TextBox x:Name="MinuteTextBox" Width="75" Text="{Binding TriggerMinute, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
                 <TextBlock Text="Time"/>
             </DockPanel>
         </Border>
 
+        <TextBlock Margin="12,0,12,4" Text="{Binding ErrorMessage}" />
+
         <Border>
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="{Binding OkButtonText}" Command="{Binding OkCommand}" IsCancel="True"></Button>
-                <Button Content="Cancel" Command="{Binding CancelCommand}" IsDefault="True"></Button>
+                <Button DockPanel.Dock="Right" Content="{Binding OkButtonText}" Command="{Binding OkCommand}" IsDefault="True" />
+                <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="True" />
             </DockPanel>
         </Border>
 

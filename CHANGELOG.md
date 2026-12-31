@@ -4,6 +4,7 @@
 ## v1.19.0 - Pending
 
 ### Added
+- Time validation to the Reminder dialogue
 - 
 
 ### Changed
