@@ -4,11 +4,19 @@
 ## v1.19.0 - Pending
 
 ### Added
-- Time validation to the Reminder dialogue
 - 
 
 ### Changed
 - 
+
+### Fixed
+- 
+
+
+## v1.18.2 - 31/12/2026
+
+### Added
+- Time validation to the Reminder dialogue
 
 ### Fixed
 - Line count accuracy (Thanks to ImmortalWhiteIsBack)
@@ -19,7 +27,6 @@
 - Notes reopening when closed from the management window
 - Colour icons sometimes not appearing
 - Reminders being missed
-- 
 
 
 ## v1.18.1 - 01/12/2026
