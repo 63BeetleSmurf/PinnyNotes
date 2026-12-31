@@ -345,7 +345,7 @@ public partial class NoteWindow : Window
         Height = _noteSettings.DefaultHeight;
     }
 
-    private void SetReminderMenuItem_Click(object sender, RoutedEventArgs e)
+    private async void SetReminderMenuItem_Click(object sender, RoutedEventArgs e)
     {
         DateTime? reminder = DialogueService.ShowReminderDialogue(this, _viewModel.Note.ReminderTrigger);
         if (reminder is null)
@@ -354,6 +354,7 @@ public partial class NoteWindow : Window
         }
 
         _viewModel.Note.ReminderTrigger = reminder;
+        await _viewModel.SaveNote();
 
         _messengerService.Publish(
             new ReminderSetMessage(_viewModel.Note.Id, reminder.Value)

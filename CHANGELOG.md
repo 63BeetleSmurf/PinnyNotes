@@ -10,9 +10,10 @@
 - 
 
 ### Fixed
-- Line count accuracy
+- Line count accuracy (Thanks to ImmortalWhiteIsBack)
 - Crash when closing an empty note
 - Crash when closing a note during a spell check
+- Old reminders coming back
 - 
 
 

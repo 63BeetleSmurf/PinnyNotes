@@ -76,6 +76,7 @@ public class NoteViewModel
         }
 
         Note.PropertyChanged += Note_PropertyChanged;
+        _messengerService.Subscribe<ReminderTriggerMessage>(OnReminderTriggerMessage);
     }
 
     public void OnWindowLoaded(nint windowHandle)
@@ -138,6 +139,7 @@ public class NoteViewModel
     public async Task<bool> CloseNote()
     {
         _saveTimer.Stop();
+        _messengerService.Unsubscribe<ReminderTriggerMessage>(OnReminderTriggerMessage);
 
         _messengerService.Publish<NoteActionMessage>(new(NoteAction.Closed, Note.ToDto()));
 
@@ -352,6 +354,14 @@ public class NoteViewModel
         }
 
         _ = User32.SetWindowLongPtrW(Note.WindowHandle, GWL.EXSTYLE, exStyle);
+    }
+
+    private void OnReminderTriggerMessage(ReminderTriggerMessage message)
+    {
+        if (message.NoteIds.Contains(Note.Id))
+        {
+            Note.ReminderTrigger = null;
+        }
     }
 
     private void Note_PropertyChanged(object? sender, PropertyChangedEventArgs e)
