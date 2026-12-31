@@ -1,5 +1,6 @@
 ﻿using PinnyNotes.WpfUi.ViewModels;
 using PinnyNotes.WpfUi.Views;
+using System.Windows;
 
 namespace PinnyNotes.WpfUi.Services;
 
@@ -20,5 +21,10 @@ public static class DialogueService
         bool? result = dialogue.ShowDialog();
 
         return (result == true) ? viewModel.ReminderTrigger : null;
+    }
+
+    public static void ShowError(string message)
+    {
+        MessageBox.Show(message, "Pinny Notes", MessageBoxButton.OK, MessageBoxImage.Error);
     }
 }

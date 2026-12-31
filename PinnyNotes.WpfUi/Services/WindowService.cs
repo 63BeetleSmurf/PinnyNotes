@@ -23,10 +23,8 @@ public class WindowService :
 {
     private readonly IServiceProvider _serviceProvider;
     private readonly IMessenger _messenger;
-    private readonly AppMetadataService _appMetadataService;
     private readonly SettingsService _settingsService;
     private readonly NoteRepository _noteRepository;
-    private readonly ThemeService _themeService;
 
     private readonly Dictionary<int, NoteWindow> _openNoteWindows = [];
     private SettingsWindow? _settingsWindow;
@@ -35,18 +33,14 @@ public class WindowService :
     public WindowService(
         IServiceProvider serviceProvider,
         IMessenger messenger,
-        AppMetadataService appMetadataService,
         SettingsService settingsService,
-        NoteRepository noteRepository,
-        ThemeService themeService
+        NoteRepository noteRepository
     )
     {
         _serviceProvider = serviceProvider;
         _messenger = messenger;
-        _appMetadataService = appMetadataService;
         _settingsService = settingsService;
         _noteRepository = noteRepository;
-        _themeService = themeService;
 
         _messenger.RegisterAll(this);
     }
@@ -175,22 +169,25 @@ public class WindowService :
 
     private async Task OpenNoteWindow(int? noteId = null, NoteModel? parentNote = null, nint? managementWindowHandle = null)
     {
-        NoteWindow window;
-
         if (noteId is not null && _openNoteWindows.TryGetValue((int)noteId, out NoteWindow? existingWindow))
         {
-            window = existingWindow;
-            window.Activate();
+            existingWindow.Activate();
+            return;
         }
-        else
-        {
-            NoteViewModel viewModel = new(_noteRepository, _appMetadataService, _settingsService, _messenger, _themeService);
-            await viewModel.Initialize(noteId, parentNote, managementWindowHandle);
-            window = new(_settingsService, _messenger, _themeService, viewModel);
 
+        try
+        {
+            NoteViewModel viewModel = _serviceProvider.GetRequiredService<NoteViewModel>();
+            await viewModel.Initialize(noteId, parentNote, managementWindowHandle);
+
+            NoteWindow window = ActivatorUtilities.CreateInstance<NoteWindow>(_serviceProvider, viewModel);
             window.Show();
 
             _openNoteWindows[viewModel.Note.Id] = window;
+        }
+        catch (Exception ex)
+        {
+            DialogueService.ShowError($"Could not open the note.\n\n{ex.Message}");
         }
     }
 

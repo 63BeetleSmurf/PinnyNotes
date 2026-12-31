@@ -155,6 +155,8 @@ public partial class App : Application, IRecipient<ApplicationActionMessage>
 
         services.AddTransient<ManagementWindow>();
         services.AddTransient<ManagementViewModel>();
+
+        services.AddTransient<NoteViewModel>();
     }
 
     protected override async void OnExit(ExitEventArgs e)

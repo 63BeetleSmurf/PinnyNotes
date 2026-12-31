@@ -8,6 +8,7 @@
 
 ### Changed
 - Use CommunityToolkit.Mvvm
+- Show error when a note can't be opened
 - 
 
 ### Fixed
