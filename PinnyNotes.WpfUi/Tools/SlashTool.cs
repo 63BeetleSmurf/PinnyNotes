@@ -1,8 +1,6 @@
-﻿using System.Text;
-
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
+using System.Text;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -20,9 +18,9 @@ public class SlashTool : BaseTool, ITool
         InitializeMenuItem(
             "Slash",
             [
-                new ToolMenuAction("All Forward (/)", new RelayCommand(() => MenuAction(ToolActions.SlashAllForward))),
-                new ToolMenuAction("All Back (\\)", new RelayCommand(() => MenuAction(ToolActions.SlashAllBack))),
-                new ToolMenuAction("Swap", new RelayCommand(() => MenuAction(ToolActions.SlashSwap)))
+                new ToolMenuAction("All Forward (/)", () => MenuAction(ToolActions.SlashAllForward)),
+                new ToolMenuAction("All Back (\\)", () => MenuAction(ToolActions.SlashAllBack)),
+                new ToolMenuAction("Swap", () => MenuAction(ToolActions.SlashSwap))
             ]
         );
     }

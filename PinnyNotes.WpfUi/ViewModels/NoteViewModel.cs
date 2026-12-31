@@ -1,6 +1,8 @@
-﻿using PinnyNotes.Core.Enums;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using PinnyNotes.Core.Enums;
 using PinnyNotes.Core.Repositories;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Helpers;
 using PinnyNotes.WpfUi.Interop;
 using PinnyNotes.WpfUi.Interop.Constants;
@@ -9,18 +11,17 @@ using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
 using PinnyNotes.WpfUi.Themes;
 using System.ComponentModel;
-using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Threading;
 
 namespace PinnyNotes.WpfUi.ViewModels;
 
-public class NoteViewModel
+public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTriggerMessage>
 {
     private readonly NoteRepository _noteRepository;
     private readonly AppMetadataService _appMetadataService;
     private readonly SettingsService _settingsService;
-    private readonly MessengerService _messengerService;
+    private readonly IMessenger _messenger;
     private readonly ThemeService _themeService;
 
     private readonly DispatcherTimer _saveTimer;
@@ -31,17 +32,15 @@ public class NoteViewModel
         NoteRepository noteRepository,
         AppMetadataService appMetadataService,
         SettingsService settingsService,
-        MessengerService messengerService,
+        IMessenger messenger,
         ThemeService themeService
     )
     {
         _noteRepository = noteRepository;
         _appMetadataService = appMetadataService;
         _settingsService = settingsService;
-        _messengerService = messengerService;
+        _messenger = messenger;
         _themeService = themeService;
-
-        ChangeThemeColourCommand = new RelayCommand<string>(ChangeThemeColour);
 
         NoteSettings = _settingsService.NoteSettings;
         NoteSettings.PropertyChanged += OnNoteSettingsChanged;
@@ -53,8 +52,6 @@ public class NoteViewModel
         };
         _saveTimer.Tick += OnSaveTimerTick;
     }
-
-    public RelayCommand<string> ChangeThemeColourCommand { get; }
 
     public NoteSettingsModel NoteSettings { get; set; }
     public EditorSettingsModel EditorSettings { get; set; }
@@ -76,7 +73,7 @@ public class NoteViewModel
         }
 
         Note.PropertyChanged += Note_PropertyChanged;
-        _messengerService.Subscribe<ReminderTriggerMessage>(OnReminderTriggerMessage);
+        _messenger.RegisterAll(this);
     }
 
     public void OnWindowLoaded(nint windowHandle)
@@ -133,15 +130,15 @@ public class NoteViewModel
 
         Note.IsSaved = true;
 
-        _messengerService.Publish<NoteActionMessage>(new(NoteAction.Updated, Note.ToDto()));
+        _messenger.Send<NoteActionMessage>(new(NoteAction.Updated, Note.ToDto()));
     }
 
     public async Task<bool> CloseNote()
     {
         _saveTimer.Stop();
-        _messengerService.Unsubscribe<ReminderTriggerMessage>(OnReminderTriggerMessage);
+        _messenger.UnregisterAll(this);
 
-        _messengerService.Publish<NoteActionMessage>(new(NoteAction.Closed, Note.ToDto()));
+        _messenger.Send<NoteActionMessage>(new(NoteAction.Closed, Note.ToDto()));
 
         if (string.IsNullOrEmpty(Note.Content))
         {
@@ -149,7 +146,7 @@ public class NoteViewModel
 
             // Delete note if empty, TO DO: Add setting for this behaviour
             await _noteRepository.Delete(Note.Id);
-            _messengerService.Publish<NoteActionMessage>(new(NoteAction.Deleted, Note.ToDto()));
+            _messenger.Send<NoteActionMessage>(new(NoteAction.Deleted, Note.ToDto()));
             return false;
         }
 
@@ -175,7 +172,7 @@ public class NoteViewModel
 
         Note.IsSaved = true;
 
-        _messengerService.Publish<NoteActionMessage>(new(NoteAction.Created, Note.ToDto()));
+        _messenger.Send<NoteActionMessage>(new(NoteAction.Created, Note.ToDto()));
     }
 
     private async Task LoadNote(int noteId)
@@ -304,6 +301,7 @@ public class NoteViewModel
         Note.UpdateBrushes(palette);
     }
 
+    [RelayCommand]
     private void ChangeThemeColour(string colourScheme)
     {
         Note.ThemeColourScheme = colourScheme;
@@ -356,7 +354,7 @@ public class NoteViewModel
         _ = User32.SetWindowLongPtrW(Note.WindowHandle, GWL.EXSTYLE, exStyle);
     }
 
-    private void OnReminderTriggerMessage(ReminderTriggerMessage message)
+    public void Receive(ReminderTriggerMessage message)
     {
         if (message.NoteIds.Contains(Note.Id))
         {
@@ -371,9 +369,4 @@ public class NoteViewModel
             OnPropertyChanged(nameof(SetReminderMenuHeader));
         }
     }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 }

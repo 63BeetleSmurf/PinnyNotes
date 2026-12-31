@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -22,11 +21,11 @@ public class QuoteTool : BaseTool, ITool
         InitializeMenuItem(
             "Quote",
             [
-                new ToolMenuAction("Double", new RelayCommand(() => MenuAction(ToolActions.QuoteDouble))),
-                new ToolMenuAction("Single", new RelayCommand(() => MenuAction(ToolActions.QuoteSingle))),
-                new ToolMenuAction("Backtick", new RelayCommand(() => MenuAction(ToolActions.Backtick))),
+                new ToolMenuAction("Double", () => MenuAction(ToolActions.QuoteDouble)),
+                new ToolMenuAction("Single", () => MenuAction(ToolActions.QuoteSingle)),
+                new ToolMenuAction("Backtick", () => MenuAction(ToolActions.Backtick)),
                 new ToolMenuAction("-"),
-                new ToolMenuAction("Trim", new RelayCommand(() => MenuAction(ToolActions.Trim)))
+                new ToolMenuAction("Trim", () => MenuAction(ToolActions.Trim))
             ]
         );
     }

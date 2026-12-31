@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 using System.Globalization;
 
@@ -18,8 +17,8 @@ public class DateTimeTool : BaseTool, ITool
         InitializeMenuItem(
             "Date Time",
             [
-                new ToolMenuAction("Sortable Date Time", new RelayCommand(() => MenuAction(ToolActions.DateTimeSortableDateTime))),
-                new ToolMenuAction("Week Number", new RelayCommand(() => MenuAction(ToolActions.DateTimeWeekNumber)))
+                new ToolMenuAction("Sortable Date Time", () => MenuAction(ToolActions.DateTimeSortableDateTime)),
+                new ToolMenuAction("Week Number", () => MenuAction(ToolActions.DateTimeWeekNumber))
             ]
         );
     }

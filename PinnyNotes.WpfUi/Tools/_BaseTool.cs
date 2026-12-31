@@ -35,22 +35,19 @@ public abstract class BaseTool
 
         foreach (ToolMenuAction menuAction in menuActions)
         {
-            if (menuAction.Name == "-" && menuAction.Command is null && menuAction.Action is null)
+            if (menuAction.Command is null)
             {
                 _menuItem.Items.Add(new Separator());
                 continue;
             }
 
-            MenuItem actionMenuItem = new()
-            {
-                Header = menuAction.Name
-            };
-            if (menuAction.Command != null)
-                actionMenuItem.Command = menuAction.Command;
-            if (menuAction.Action != null)
-                actionMenuItem.CommandParameter = menuAction.Action;
-
-            _menuItem.Items.Add(actionMenuItem);
+            _menuItem.Items.Add(
+                new MenuItem()
+                {
+                    Header = menuAction.Name,
+                    Command = menuAction.Command
+                }
+            );
         }
     }
 

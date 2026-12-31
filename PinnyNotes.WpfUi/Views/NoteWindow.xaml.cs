@@ -1,4 +1,5 @@
-﻿using Microsoft.Win32;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Win32;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls.TitleBar;
 using PinnyNotes.WpfUi.Helpers;
@@ -20,12 +21,12 @@ using System.Windows.Threading;
 
 namespace PinnyNotes.WpfUi.Views;
 
-public partial class NoteWindow : Window
+public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
 {
     private const int ColourIconSize = 16;
 
     private readonly NoteSettingsModel _noteSettings;
-    private readonly MessengerService _messengerService;
+    private readonly IMessenger _messenger;
     private readonly ThemeService _themeService;
 
     private readonly NoteViewModel _viewModel;
@@ -35,12 +36,12 @@ public partial class NoteWindow : Window
 
     #region NoteWindow
 
-    public NoteWindow(SettingsService settingsService, MessengerService messengerService, ThemeService themeService, NoteViewModel viewModel)
+    public NoteWindow(SettingsService settingsService, IMessenger messenger, ThemeService themeService, NoteViewModel viewModel)
     {
         _noteSettings = settingsService.NoteSettings;
         _noteSettings.PropertyChanged += OnNoteSettingsChanged;
-        _messengerService = messengerService;
-        _messengerService.Subscribe<WindowActionMessage>(OnWindowActionMessage);
+        _messenger = messenger;
+        _messenger.RegisterAll(this);
         _themeService = themeService;
 
         _viewModel = viewModel;
@@ -182,10 +183,10 @@ public partial class NoteWindow : Window
     private async void Window_Closed(object? sender, EventArgs e)
     {
         _noteSettings.PropertyChanged -= OnNoteSettingsChanged;
-        _messengerService.Unsubscribe<WindowActionMessage>(OnWindowActionMessage);
+        _messenger.UnregisterAll(this);
     }
 
-    private void OnWindowActionMessage(WindowActionMessage message)
+    public void Receive(WindowActionMessage message)
     {
         if (message.Action == WindowAction.Activate)
         {
@@ -297,7 +298,7 @@ public partial class NoteWindow : Window
 
     private void NewNoteButton_Click(object sender, RoutedEventArgs e)
     {
-        _messengerService.Publish(
+        _messenger.Send(
             new OpenNoteWindowMessage(ParentNote: _viewModel.Note)
         );
     }
@@ -371,19 +372,19 @@ public partial class NoteWindow : Window
         _viewModel.Note.ReminderTrigger = reminder;
         await _viewModel.SaveNote();
 
-        _messengerService.Publish(
+        _messenger.Send(
             new ReminderSetMessage(_viewModel.Note.Id, reminder.Value)
         );
     }
 
     private void ManagementMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        _messengerService.Publish(new OpenManagementWindowMessage());
+        _messenger.Send(new OpenManagementWindowMessage());
     }
 
     private void SettingsMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        _messengerService.Publish(new OpenSettingsWindowMessage(this));
+        _messenger.Send(new OpenSettingsWindowMessage(this));
     }
 
     #endregion

@@ -1,5 +1,5 @@
-﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using CommunityToolkit.Mvvm.Input;
+using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls.BackgroundSpellCheck;
 using PinnyNotes.WpfUi.Controls.ContextMenus;
 using System.Globalization;
@@ -54,15 +54,6 @@ public partial class NoteTextBoxControl : TextBox
         MouseUp += OnMouseUp;
         PreviewKeyDown += OnPreviewKeyDown;
         ContextMenuOpening += OnContextMenuOpening;
-
-        ApplySpellingSuggestionCommand = new(ApplySpellingSuggestion);
-        IgnoreSpellingErrorCommand = new(IgnoreSpellingError);
-        AddWordToDictionaryCommand = new(AddWordToDictionary);
-        CopyCommand = new(Copy);
-        CutCommand = new(Cut);
-        PasteCommand = new(Paste);
-        ClearCommand = new(Clear);
-        SetReadOnlyCommand = new(SetReadOnly);
 
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Copy, OnCopyExecuted));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Cut, OnCutExecuted));
@@ -261,15 +252,6 @@ public partial class NoteTextBoxControl : TextBox
     }
     public static readonly DependencyProperty MiddleClickPasteProperty = DependencyProperty.Register(nameof(MiddleClickPaste), typeof(bool), typeof(NoteTextBoxControl));
 
-    public RelayCommand<BackgroundSpellingSuggestion> ApplySpellingSuggestionCommand;
-    public RelayCommand<string> IgnoreSpellingErrorCommand;
-    public RelayCommand<string> AddWordToDictionaryCommand;
-    public RelayCommand CopyCommand;
-    public RelayCommand CutCommand;
-    public RelayCommand PasteCommand;
-    public RelayCommand ClearCommand;
-    public RelayCommand<bool> SetReadOnlyCommand;
-
     public override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
@@ -376,6 +358,7 @@ public partial class NoteTextBoxControl : TextBox
         _adorner?.InvalidateVisual();
     }
 
+    [RelayCommand]
     private void ApplySpellingSuggestion(BackgroundSpellingSuggestion suggestion)
     {
         // Replace the misspelled word with the suggestion
@@ -393,6 +376,7 @@ public partial class NoteTextBoxControl : TextBox
         }
     }
 
+    [RelayCommand]
     private void IgnoreSpellingError(string word)
     {
         _spellChecker.IgnoreWord(word);
@@ -401,6 +385,7 @@ public partial class NoteTextBoxControl : TextBox
         UpdateSpellCheckAsync();
     }
 
+    [RelayCommand]
     private void AddWordToDictionary(string word)
     {
         _spellChecker.AddToDictionary(word);
@@ -419,9 +404,11 @@ public partial class NoteTextBoxControl : TextBox
     private void OnPasteExecuted(object sender, ExecutedRoutedEventArgs e)
         => Paste();
 
+    [RelayCommand]
     private new void Copy()
         => CopyText();
 
+    [RelayCommand]
     private new void Cut()
         => CopyText(true);
 
@@ -511,6 +498,7 @@ public partial class NoteTextBoxControl : TextBox
         return text;
     }
 
+    [RelayCommand]
     private new void Paste()
     {
         bool trimText;
@@ -907,6 +895,7 @@ public partial class NoteTextBoxControl : TextBox
         TextWrapping = (WrapText) ? TextWrapping.Wrap : TextWrapping.NoWrap;
     }
 
+    [RelayCommand]
     private void SetReadOnly(bool isReadOnly)
     {
         IsReadOnly = isReadOnly;

@@ -1,12 +1,12 @@
-﻿using System.Drawing.Text;
-
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
+using System.Drawing.Text;
 
 namespace PinnyNotes.WpfUi.ViewModels;
 
-public class SettingsViewModel
+public class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settingsService;
 

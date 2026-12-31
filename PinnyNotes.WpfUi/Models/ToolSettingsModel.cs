@@ -1,8 +1,9 @@
-﻿using PinnyNotes.Core.Enums;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using PinnyNotes.Core.Enums;
 
 namespace PinnyNotes.WpfUi.Models;
 
-public class ToolSettingsModel : BaseModel
+public class ToolSettingsModel : ObservableObject
 {
     public ToolState Base64ToolState { get; set => SetProperty(ref field, value); }
     public ToolState BracketToolState { get; set => SetProperty(ref field, value); }

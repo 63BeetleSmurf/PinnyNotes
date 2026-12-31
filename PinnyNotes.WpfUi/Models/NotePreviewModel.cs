@@ -1,11 +1,11 @@
-﻿using System.Windows.Media;
-
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using PinnyNotes.Core.DataTransferObjects;
 using PinnyNotes.WpfUi.Themes;
+using System.Windows.Media;
 
 namespace PinnyNotes.WpfUi.Models;
 
-public class NotePreviewModel : BaseModel
+public class NotePreviewModel : ObservableObject
 {
     private const int MaxPreviewLength = 100;
 

@@ -1,26 +1,26 @@
-﻿using H.NotifyIcon;
-using System.ComponentModel;
-using System.Windows;
-using System.Windows.Controls;
-
+﻿using CommunityToolkit.Mvvm.Messaging;
+using H.NotifyIcon;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Messages;
 using PinnyNotes.WpfUi.Models;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace PinnyNotes.WpfUi.Services;
 
 public class NotifyIconService : IDisposable
 {
-    private readonly MessengerService _messengerService;
+    private readonly IMessenger _messenger;
     private readonly ApplicationSettingsModel _applicationSettings;
 
     private TaskbarIcon? _notifyIcon;
 
     private bool _disposed;
 
-    public NotifyIconService(MessengerService messengerService, SettingsService settingsService)
+    public NotifyIconService(IMessenger messenger, SettingsService settingsService)
     {
-        _messengerService = messengerService;
+        _messenger = messenger;
 
         _applicationSettings = settingsService.ApplicationSettings;
         _applicationSettings.PropertyChanged += OnApplicationSettingsChanged;
@@ -120,7 +120,7 @@ public class NotifyIconService : IDisposable
 
     private void NotifyIcon_TrayMouseLeftButtonDown(object? sender, RoutedEventArgs e)
     {
-        _messengerService.Publish(new WindowActionMessage(WindowAction.Activate));
+        _messenger.Send(new WindowActionMessage(WindowAction.Activate));
     }
 
     private void NotifyIcon_TrayLeftMouseDoubleClick(object? sender, RoutedEventArgs e)
@@ -130,21 +130,21 @@ public class NotifyIconService : IDisposable
 
     private void NewNote_Click(object? sender, EventArgs e)
     {
-        _messengerService.Publish(new OpenNoteWindowMessage());
+        _messenger.Send(new OpenNoteWindowMessage());
     }
 
     private void ManagementWindow_Click(object? sender, EventArgs e)
     {
-        _messengerService.Publish(new OpenManagementWindowMessage());
+        _messenger.Send(new OpenManagementWindowMessage());
     }
 
     private void Settings_Click(object? sender, EventArgs e)
     {
-        _messengerService.Publish(new OpenSettingsWindowMessage());
+        _messenger.Send(new OpenSettingsWindowMessage());
     }
 
     private void Exit_Click(object? sender, EventArgs e)
     {
-        _messengerService.Publish(new ApplicationActionMessage(ApplicationAction.Close));
+        _messenger.Send(new ApplicationActionMessage(ApplicationAction.Close));
     }
 }

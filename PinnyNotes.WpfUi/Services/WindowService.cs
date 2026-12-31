@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.DependencyInjection;
 using PinnyNotes.Core.DataTransferObjects;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.Core.Repositories;
@@ -11,10 +12,17 @@ using System.Media;
 
 namespace PinnyNotes.WpfUi.Services;
 
-public class WindowService
+public class WindowService :
+    IRecipient<ApplicationActionMessage>,
+    IRecipient<OpenNoteWindowMessage>,
+    IRecipient<MultipleNoteWindowActionMessage>,
+    IRecipient<NoteActionMessage>,
+    IRecipient<OpenSettingsWindowMessage>,
+    IRecipient<OpenManagementWindowMessage>,
+    IRecipient<ReminderTriggerMessage>
 {
     private readonly IServiceProvider _serviceProvider;
-    private readonly MessengerService _messengerService;
+    private readonly IMessenger _messenger;
     private readonly AppMetadataService _appMetadataService;
     private readonly SettingsService _settingsService;
     private readonly NoteRepository _noteRepository;
@@ -26,7 +34,7 @@ public class WindowService
 
     public WindowService(
         IServiceProvider serviceProvider,
-        MessengerService messengerService,
+        IMessenger messenger,
         AppMetadataService appMetadataService,
         SettingsService settingsService,
         NoteRepository noteRepository,
@@ -34,26 +42,16 @@ public class WindowService
     )
     {
         _serviceProvider = serviceProvider;
-        _messengerService = messengerService;
+        _messenger = messenger;
         _appMetadataService = appMetadataService;
         _settingsService = settingsService;
         _noteRepository = noteRepository;
         _themeService = themeService;
 
-        _messengerService.Subscribe<ApplicationActionMessage>(OnApplicationActionMessage);
-
-        _messengerService.Subscribe<OpenNoteWindowMessage>(OnOpenNoteWindowMessage);
-        _messengerService.Subscribe<MultipleNoteWindowActionMessage>(OnMultipleNoteWindowActionMessage);
-        _messengerService.Subscribe<NoteActionMessage>(OnNoteActionMessage);
-
-        _messengerService.Subscribe<OpenSettingsWindowMessage>(OnOpenSettingsWindowMessage);
-
-        _messengerService.Subscribe<OpenManagementWindowMessage>(OnOpenManagementWindowMessage);
-
-        _messengerService.Subscribe<ReminderTriggerMessage>(OnReminderTriggerMessage);
+        _messenger.RegisterAll(this);
     }
 
-    private void OnApplicationActionMessage(ApplicationActionMessage message)
+    public void Receive(ApplicationActionMessage message)
     {
         // TO DO: Add settings for this behaviour.
         switch (message.Action)
@@ -106,7 +104,7 @@ public class WindowService
         }
     }
 
-    private void OnOpenNoteWindowMessage(OpenNoteWindowMessage message)
+    public void Receive(OpenNoteWindowMessage message)
     {
         nint? managementWindowHandle = null;
         if (_managementWindow is not null && message.isManagementWindowParent)
@@ -115,7 +113,7 @@ public class WindowService
         _ = OpenNoteWindow(message.NoteId, message.ParentNote, managementWindowHandle);
     }
 
-    private void OnMultipleNoteWindowActionMessage(MultipleNoteWindowActionMessage message)
+    public void Receive(MultipleNoteWindowActionMessage message)
     {
         foreach (int noteId in message.NoteIds)
         {
@@ -131,7 +129,7 @@ public class WindowService
         }
     }
 
-    private void OnNoteActionMessage(NoteActionMessage message)
+    public void Receive(NoteActionMessage message)
     {
         switch (message.Action)
         {
@@ -141,7 +139,7 @@ public class WindowService
         }
     }
 
-    private void OnOpenSettingsWindowMessage(OpenSettingsWindowMessage message)
+    public void Receive(OpenSettingsWindowMessage message)
     {
         if (_settingsWindow is null || !_settingsWindow.IsLoaded)
         {
@@ -157,10 +155,10 @@ public class WindowService
         _settingsWindow.Activate();
     }
 
-    private void OnOpenManagementWindowMessage(OpenManagementWindowMessage message)
+    public void Receive(OpenManagementWindowMessage message)
         => OpenManagementWindow();
 
-    public async void OnReminderTriggerMessage(ReminderTriggerMessage message)
+    public async void Receive(ReminderTriggerMessage message)
     {
         if (message.NoteIds.Length == 0)
         {
@@ -186,9 +184,9 @@ public class WindowService
         }
         else
         {
-            NoteViewModel viewModel = new(_noteRepository, _appMetadataService, _settingsService, _messengerService, _themeService);
+            NoteViewModel viewModel = new(_noteRepository, _appMetadataService, _settingsService, _messenger, _themeService);
             await viewModel.Initialize(noteId, parentNote, managementWindowHandle);
-            window = new(_settingsService, _messengerService, _themeService, viewModel);
+            window = new(_settingsService, _messenger, _themeService, viewModel);
 
             window.Show();
 

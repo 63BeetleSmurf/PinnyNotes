@@ -1,5 +1,5 @@
-﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using CommunityToolkit.Mvvm.Input;
+using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls.BackgroundSpellCheck;
 using PinnyNotes.WpfUi.Tools;
 using System.Windows;
@@ -86,7 +86,7 @@ public class NoteTextBoxContextMenu : ContextMenu
         _clearMenuItem = new()
         {
             Header = "Clear",
-            Command = _noteTextBox.ClearCommand
+            Command = new RelayCommand(_noteTextBox.Clear)
         };
 
         _lockedMenuItem = new()

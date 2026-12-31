@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -23,12 +22,12 @@ public class BracketTool : BaseTool, ITool
         InitializeMenuItem(
             "Bracket",
             [
-                new ToolMenuAction("Parentheses", new RelayCommand(() => MenuAction(ToolActions.BracketParentheses))),
-                new ToolMenuAction("Curly", new RelayCommand(() => MenuAction(ToolActions.BracketCurly))),
-                new ToolMenuAction("Square", new RelayCommand(() => MenuAction(ToolActions.BracketSquare))),
+                new ToolMenuAction("Parentheses", () => MenuAction(ToolActions.BracketParentheses)),
+                new ToolMenuAction("Curly", () => MenuAction(ToolActions.BracketCurly)),
+                new ToolMenuAction("Square", () => MenuAction(ToolActions.BracketSquare)),
                 new ToolMenuAction("-"),
-                new ToolMenuAction("Trim Once", new RelayCommand(() => MenuAction(ToolActions.BracketTrimOnce))),
-                new ToolMenuAction("Trim All", new RelayCommand(() => MenuAction(ToolActions.BracketTrimAll)))
+                new ToolMenuAction("Trim Once", () => MenuAction(ToolActions.BracketTrimOnce)),
+                new ToolMenuAction("Trim All", () => MenuAction(ToolActions.BracketTrimAll))
             ]
         );
     }

@@ -1,6 +1,5 @@
 ﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
-using PinnyNotes.WpfUi.Commands;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -18,9 +17,9 @@ public class JoinTool : BaseTool, ITool
         InitializeMenuItem(
             "Join",
             [
-                new ToolMenuAction("Comma", new RelayCommand(() => MenuAction(ToolActions.JoinComma))),
-                new ToolMenuAction("Space", new RelayCommand(() => MenuAction(ToolActions.JoinSpace))),
-                new ToolMenuAction("Tab", new RelayCommand(() => MenuAction(ToolActions.JoinTab)))
+                new ToolMenuAction("Comma", () => MenuAction(ToolActions.JoinComma)),
+                new ToolMenuAction("Space", () => MenuAction(ToolActions.JoinSpace)),
+                new ToolMenuAction("Tab", () => MenuAction(ToolActions.JoinTab))
             ]
         );
     }

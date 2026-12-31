@@ -1,8 +1,6 @@
-﻿using System.Net;
-
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
+using System.Net;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -19,8 +17,8 @@ public class HtmlEntityTool : BaseTool, ITool
         InitializeMenuItem(
             "HTML Entity",
             [
-                new ToolMenuAction("Encode", new RelayCommand(() => MenuAction(ToolActions.EntityEncode))),
-                new ToolMenuAction("Decode", new RelayCommand(() => MenuAction(ToolActions.EntityDecode)))
+                new ToolMenuAction("Encode", () => MenuAction(ToolActions.EntityEncode)),
+                new ToolMenuAction("Decode", () => MenuAction(ToolActions.EntityDecode))
             ]
         );
     }

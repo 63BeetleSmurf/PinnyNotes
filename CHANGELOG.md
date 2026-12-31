@@ -7,6 +7,7 @@
 - 
 
 ### Changed
+- Use CommunityToolkit.Mvvm
 - 
 
 ### Fixed

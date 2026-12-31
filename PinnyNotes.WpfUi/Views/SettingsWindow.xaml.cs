@@ -1,20 +1,19 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
-using System.Windows.Media;
-
+﻿using CommunityToolkit.Mvvm.Messaging;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls.TitleBar;
 using PinnyNotes.WpfUi.Helpers;
 using PinnyNotes.WpfUi.Messages;
-using PinnyNotes.WpfUi.Services;
 using PinnyNotes.WpfUi.ViewModels;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 
 namespace PinnyNotes.WpfUi.Views;
 
-public partial class SettingsWindow : Window
+public partial class SettingsWindow : Window, IRecipient<WindowActionMessage>
 {
-    private readonly MessengerService _messengerService;
+    private readonly IMessenger _messenger;
 
     private readonly SettingsViewModel _viewModel;
 
@@ -28,10 +27,10 @@ public partial class SettingsWindow : Window
         public Panel ParentPanel { get; set; } = parentPanel;
     }
 
-    public SettingsWindow(MessengerService messengerService, SettingsViewModel viewModel)
+    public SettingsWindow(IMessenger messenger, SettingsViewModel viewModel)
     {
-        _messengerService = messengerService;
-        _messengerService.Subscribe<WindowActionMessage>(OnWindowActionMessage);
+        _messenger = messenger;
+        _messenger.RegisterAll(this);
 
         _viewModel = viewModel;
         DataContext = _viewModel;
@@ -129,7 +128,7 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private void OnWindowActionMessage(WindowActionMessage message)
+    public void Receive(WindowActionMessage message)
     {
         if (message.Action == WindowAction.Activate)
         {

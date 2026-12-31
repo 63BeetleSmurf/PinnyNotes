@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -17,8 +16,8 @@ public class GuidTool : BaseTool, ITool
         InitializeMenuItem(
             "GUID",
             [
-                new ToolMenuAction("Version 4 - Random", new RelayCommand(() => MenuAction(ToolActions.GuidV4))),
-                new ToolMenuAction("Version 7 - Sequential", new RelayCommand(() => MenuAction(ToolActions.GuidV7)))
+                new ToolMenuAction("Version 4 - Random", () => MenuAction(ToolActions.GuidV4)),
+                new ToolMenuAction("Version 7 - Sequential", () => MenuAction(ToolActions.GuidV7))
             ]
         );
     }

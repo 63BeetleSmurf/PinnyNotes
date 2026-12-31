@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -17,8 +16,8 @@ public class SortTool : BaseTool, ITool
         InitializeMenuItem(
             "Sort",
             [
-                new ToolMenuAction("Ascending", new RelayCommand(() => MenuAction(ToolActions.SortAscending))),
-                new ToolMenuAction("Descending", new RelayCommand(() => MenuAction(ToolActions.SortDescending)))
+                new ToolMenuAction("Ascending", () => MenuAction(ToolActions.SortAscending)),
+                new ToolMenuAction("Descending", () => MenuAction(ToolActions.SortDescending))
             ]
         );
     }

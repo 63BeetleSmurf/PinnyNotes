@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -26,13 +25,13 @@ public class GibberishTool : BaseTool, ITool
         InitializeMenuItem(
             "Gibberish",
             [
-                new ToolMenuAction("Word", new RelayCommand(() => MenuAction(ToolActions.GibberishWord))),
-                new ToolMenuAction("Title", new RelayCommand(() => MenuAction(ToolActions.GibberishTitle))),
-                new ToolMenuAction("Sentence", new RelayCommand(() => MenuAction(ToolActions.GibberishSentence))),
-                new ToolMenuAction("Paragraph", new RelayCommand(() => MenuAction(ToolActions.GibberishParagraph))),
-                new ToolMenuAction("Article", new RelayCommand(() => MenuAction(ToolActions.GibberishArticle))),
+                new ToolMenuAction("Word", () => MenuAction(ToolActions.GibberishWord)),
+                new ToolMenuAction("Title", () => MenuAction(ToolActions.GibberishTitle)),
+                new ToolMenuAction("Sentence", () => MenuAction(ToolActions.GibberishSentence)),
+                new ToolMenuAction("Paragraph", () => MenuAction(ToolActions.GibberishParagraph)),
+                new ToolMenuAction("Article", () => MenuAction(ToolActions.GibberishArticle)),
                 new ToolMenuAction("-"),
-                new ToolMenuAction("Name", new RelayCommand(() => MenuAction(ToolActions.GibberishName)))
+                new ToolMenuAction("Name", () => MenuAction(ToolActions.GibberishName))
             ]
         );
     }

@@ -1,8 +1,9 @@
-﻿using PinnyNotes.Core.Enums;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using PinnyNotes.Core.Enums;
 
 namespace PinnyNotes.WpfUi.Models;
 
-public class EditorSettingsModel : BaseModel
+public class EditorSettingsModel : ObservableObject
 {
     // General
     public bool CheckSpelling { get; set => SetProperty(ref field, value); }

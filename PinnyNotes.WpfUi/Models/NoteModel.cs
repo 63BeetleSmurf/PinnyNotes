@@ -1,12 +1,13 @@
-﻿using System.Windows.Media;
-
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using PinnyNotes.Core.DataTransferObjects;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Themes;
+using System.ComponentModel;
+using System.Windows.Media;
 
 namespace PinnyNotes.WpfUi.Models;
 
-public class NoteModel : BaseModel
+public class NoteModel : ObservableObject
 {
     public NoteModel(NoteSettingsModel NoteSettings, string themeColourScheme)
     {
@@ -80,6 +81,17 @@ public class NoteModel : BaseModel
     public Brush TitleGridButtonForeground { get; set => SetProperty(ref field, value); } = Brushes.DarkGray;
     public Brush ContentTextBoxForeground { get; set => SetProperty(ref field, value); } = Brushes.Black;
 
+    public bool IsSaved { get; set => SetProperty(ref field, value); }
+
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.PropertyName != nameof(IsSaved))
+        {
+            IsSaved = false;
+        }
+    }
 
     public void UpdateBrushes(Palette palette)
     {

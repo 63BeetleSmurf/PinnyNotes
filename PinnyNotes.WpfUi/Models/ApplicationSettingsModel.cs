@@ -1,8 +1,9 @@
-﻿using PinnyNotes.Core.Enums;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using PinnyNotes.Core.Enums;
 
 namespace PinnyNotes.WpfUi.Models;
 
-public class ApplicationSettingsModel : BaseModel
+public class ApplicationSettingsModel : ObservableObject
 {
     // General
     public bool StartWithWindows { get; set => SetProperty(ref field, value); }

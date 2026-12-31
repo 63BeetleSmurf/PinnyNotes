@@ -1,8 +1,6 @@
-﻿using System.Text.RegularExpressions;
-
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
+using System.Text.RegularExpressions;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -19,8 +17,8 @@ public partial class ColourTool : BaseTool, ITool
         InitializeMenuItem(
             "Colour",
             [
-                new ToolMenuAction("RGB to Hex", new RelayCommand(() => MenuAction(ToolActions.RgbToHex))),
-                new ToolMenuAction("Hex to RGB", new RelayCommand(() => MenuAction(ToolActions.HexToRgb)))
+                new ToolMenuAction("RGB to Hex", () => MenuAction(ToolActions.RgbToHex)),
+                new ToolMenuAction("Hex to RGB", () => MenuAction(ToolActions.HexToRgb))
             ]
         );
     }

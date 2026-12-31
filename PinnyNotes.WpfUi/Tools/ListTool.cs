@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -18,9 +17,9 @@ public class ListTool : BaseTool, ITool
         InitializeMenuItem(
             "List",
             [
-                new ToolMenuAction("Enumerate", new RelayCommand(() => MenuAction(ToolActions.ListEnumerate))),
-                new ToolMenuAction("Dash", new RelayCommand(() => MenuAction(ToolActions.ListDash))),
-                new ToolMenuAction("Remove", new RelayCommand(() => MenuAction(ToolActions.ListRemove)))
+                new ToolMenuAction("Enumerate", () => MenuAction(ToolActions.ListEnumerate)),
+                new ToolMenuAction("Dash", () => MenuAction(ToolActions.ListDash)),
+                new ToolMenuAction("Remove", () => MenuAction(ToolActions.ListRemove))
             ]
         );
     }

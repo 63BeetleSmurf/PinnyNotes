@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -21,11 +20,11 @@ public class SplitTool : BaseTool, ITool
         InitializeMenuItem(
             "Split",
             [
-                new ToolMenuAction("Comma", new RelayCommand(() => MenuAction(ToolActions.SplitComma))),
-                new ToolMenuAction("Space", new RelayCommand(() => MenuAction(ToolActions.SplitSpace))),
-                new ToolMenuAction("Tab", new RelayCommand(() => MenuAction(ToolActions.SplitTab))),
+                new ToolMenuAction("Comma", () => MenuAction(ToolActions.SplitComma)),
+                new ToolMenuAction("Space", () => MenuAction(ToolActions.SplitSpace)),
+                new ToolMenuAction("Tab", () => MenuAction(ToolActions.SplitTab)),
                 new ToolMenuAction("-"),
-                new ToolMenuAction("Selected", new RelayCommand(() => MenuAction(ToolActions.SplitSelected)))
+                new ToolMenuAction("Selected", () => MenuAction(ToolActions.SplitSelected))
             ]
         );
     }

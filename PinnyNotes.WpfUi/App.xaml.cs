@@ -1,7 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using System.ComponentModel;
-using System.Windows;
-
+﻿using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.DependencyInjection;
 using PinnyNotes.Core;
 using PinnyNotes.Core.Configurations;
 using PinnyNotes.Core.Enums;
@@ -12,11 +10,13 @@ using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
 using PinnyNotes.WpfUi.ViewModels;
 using PinnyNotes.WpfUi.Views;
+using System.ComponentModel;
 using System.IO;
+using System.Windows;
 
 namespace PinnyNotes.WpfUi;
 
-public partial class App : Application
+public partial class App : Application, IRecipient<ApplicationActionMessage>
 {
 #if DEBUG
     private const bool IsDebugMode = true;
@@ -71,15 +71,15 @@ public partial class App : Application
         _notifyIconService = Services.GetRequiredService<NotifyIconService>();
         _reminderService = Services.GetRequiredService<ReminderService>();
 
-        MessengerService messengerService = Services.GetRequiredService<MessengerService>();
-        messengerService.Subscribe<ApplicationActionMessage>(OnApplicationActionMessage);
+        IMessenger messenger = Services.GetRequiredService<IMessenger>();
+        messenger.RegisterAll(this);
 
         // Spawn a thread which will be waiting for our event
         Thread thread = new(
             () => {
                 while (_eventWaitHandle.WaitOne())
                     Current.Dispatcher.BeginInvoke(
-                        () => messengerService.Publish(new ApplicationActionMessage(ApplicationAction.NewInstance))
+                        () => messenger.Send(new ApplicationActionMessage(ApplicationAction.NewInstance))
                     );
             }
         )
@@ -90,7 +90,7 @@ public partial class App : Application
 
         thread.Start();
 
-        messengerService.Publish(new ApplicationActionMessage(ApplicationAction.Start));
+        messenger.Send(new ApplicationActionMessage(ApplicationAction.Start));
 
         ShutdownMode = (_applicationSettings.ShowNotifyIcon) ? ShutdownMode.OnExplicitShutdown : ShutdownMode.OnLastWindowClose;
 
@@ -144,7 +144,7 @@ public partial class App : Application
         services.AddSingleton<AppMetadataService>();
         services.AddSingleton<SettingsService>();
 
-        services.AddSingleton<MessengerService>();
+        services.AddSingleton<IMessenger, WeakReferenceMessenger>();
         services.AddSingleton<WindowService>();
         services.AddTransient<NotifyIconService>();
         services.AddSingleton<ThemeService>();
@@ -170,7 +170,7 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private void OnApplicationActionMessage(ApplicationActionMessage message)
+    public void Receive(ApplicationActionMessage message)
     {
         if (message.Action == ApplicationAction.Close)
             Shutdown();

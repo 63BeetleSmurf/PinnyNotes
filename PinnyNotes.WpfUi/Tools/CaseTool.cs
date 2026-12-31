@@ -1,8 +1,6 @@
-﻿using System.Globalization;
-
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
+using System.Globalization;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -20,9 +18,9 @@ public class CaseTool : BaseTool, ITool
         InitializeMenuItem(
             "Case",
             [
-                new ToolMenuAction("Lower", new RelayCommand(() => MenuAction(ToolActions.CaseLower))),
-                new ToolMenuAction("Upper", new RelayCommand(() => MenuAction(ToolActions.CaseUpper))),
-                new ToolMenuAction("Title", new RelayCommand(() => MenuAction(ToolActions.CaseTitle)))
+                new ToolMenuAction("Lower", () => MenuAction(ToolActions.CaseLower)),
+                new ToolMenuAction("Upper", () => MenuAction(ToolActions.CaseUpper)),
+                new ToolMenuAction("Title", () => MenuAction(ToolActions.CaseTitle))
             ]
         );
     }

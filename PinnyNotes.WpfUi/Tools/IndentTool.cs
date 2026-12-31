@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -18,9 +17,9 @@ public class IndentTool : BaseTool, ITool
         InitializeMenuItem(
             "Indent",
             [
-                new ToolMenuAction("2 Spaces", new RelayCommand(() => MenuAction(ToolActions.Indent2Spaces))),
-                new ToolMenuAction("4 Spaces", new RelayCommand(() => MenuAction(ToolActions.Indent4Spaces))),
-                new ToolMenuAction("Tab", new RelayCommand(() => MenuAction(ToolActions.IndentTab)))
+                new ToolMenuAction("2 Spaces", () => MenuAction(ToolActions.Indent2Spaces)),
+                new ToolMenuAction("4 Spaces", () => MenuAction(ToolActions.Indent4Spaces)),
+                new ToolMenuAction("Tab", () => MenuAction(ToolActions.IndentTab))
             ]
         );
     }

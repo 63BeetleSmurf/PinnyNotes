@@ -1,23 +1,23 @@
-﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Windows.Input;
-
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
 using PinnyNotes.Core.DataTransferObjects;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.Core.Repositories;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Messages;
 using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
 using PinnyNotes.WpfUi.Themes;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace PinnyNotes.WpfUi.ViewModels;
 
-public class ManagementViewModel
+public partial class ManagementViewModel : ObservableObject, IRecipient<NoteActionMessage>
 {
     private readonly NoteRepository _noteRepository;
     private readonly SettingsService _settingsService;
-    private readonly MessengerService _messengerService;
+    private readonly IMessenger _messenger;
     private readonly ThemeService _themeService;
 
     private readonly Dictionary<int, int> _notePreviewIdIndexMap = []; // Use this since we don't have a Observable Dictionary
@@ -26,33 +26,19 @@ public class ManagementViewModel
     public ManagementViewModel(
         NoteRepository noteRepository,
         SettingsService settingsService,
-        MessengerService messengerService,
+        IMessenger messenger,
         ThemeService themeService
     )
     {
         _noteRepository = noteRepository;
         _settingsService = settingsService;
-        _messengerService = messengerService;
+        _messenger = messenger;
         _themeService = themeService;
 
         LoadNotes();
 
-        NewNoteCommand = new RelayCommand(OnNewNoteCommand);
-        OpenSettingsCommand = new RelayCommand(OnOpenSettingsCommand);
-
-        OpenNotesCommand = new RelayCommand(OnOpenNotesCommand);
-        CloseNotesCommand = new RelayCommand(OnCloseNotesCommand);
-        DeleteNotesCommand = new RelayCommand(OnDeleteNotesCommand);
-
-        _messengerService.Subscribe<NoteActionMessage>(OnNoteActionMessage);
+        _messenger.RegisterAll(this);
     }
-
-    public ICommand NewNoteCommand { get; }
-    public ICommand OpenSettingsCommand { get; }
-
-    public ICommand OpenNotesCommand { get; }
-    public ICommand CloseNotesCommand { get; }
-    public ICommand DeleteNotesCommand { get; }
 
     public ObservableCollection<NotePreviewModel> NotePreviews { get; } = [];
 
@@ -67,7 +53,7 @@ public class ManagementViewModel
             AddNotePreview(noteDto, colourMode);
     }
 
-    private void OnNoteActionMessage(NoteActionMessage message)
+    public void Receive(NoteActionMessage message)
     {
         switch (message.Action)
         {
@@ -103,41 +89,46 @@ public class ManagementViewModel
         notePreview.UpdateBrushes(palette);
     }
 
-    private void OnNewNoteCommand()
+    [RelayCommand]
+    private void NewNote()
     {
-        _messengerService.Publish(new OpenNoteWindowMessage(isManagementWindowParent: true));
+        _messenger.Send(new OpenNoteWindowMessage(isManagementWindowParent: true));
     }
 
-    private void OnOpenSettingsCommand()
+    [RelayCommand]
+    private void OpenSettings()
     {
-        _messengerService.Publish(new OpenSettingsWindowMessage());
+        _messenger.Send(new OpenSettingsWindowMessage());
     }
 
-    private void OnOpenNotesCommand()
-    {
-        List<int> selectedNoteIds = [.._selectedNotePreviews.Keys]; // Selected
-        if (selectedNoteIds.Count == 0)
-            selectedNoteIds = [.._notePreviewIdIndexMap.Keys]; // All
-
-        _messengerService.Publish(new MultipleNoteWindowActionMessage(selectedNoteIds, NoteWindowAction.Open));
-    }
-
-    private void OnCloseNotesCommand()
+    [RelayCommand]
+    private void OpenNotes()
     {
         List<int> selectedNoteIds = [.._selectedNotePreviews.Keys]; // Selected
         if (selectedNoteIds.Count == 0)
             selectedNoteIds = [.._notePreviewIdIndexMap.Keys]; // All
 
-        _messengerService.Publish(new MultipleNoteWindowActionMessage(selectedNoteIds, NoteWindowAction.Close));
+        _messenger.Send(new MultipleNoteWindowActionMessage(selectedNoteIds, NoteWindowAction.Open));
     }
 
-    private async void OnDeleteNotesCommand()
+    [RelayCommand]
+    private void CloseNotes()
+    {
+        List<int> selectedNoteIds = [.._selectedNotePreviews.Keys]; // Selected
+        if (selectedNoteIds.Count == 0)
+            selectedNoteIds = [.._notePreviewIdIndexMap.Keys]; // All
+
+        _messenger.Send(new MultipleNoteWindowActionMessage(selectedNoteIds, NoteWindowAction.Close));
+    }
+
+    [RelayCommand]
+    private async Task DeleteNotes()
     {
         List<int> selectedNoteIds = [.._selectedNotePreviews.Keys]; // Selected
         if (selectedNoteIds.Count == 0)
             return; // No delete all
 
-        _messengerService.Publish(new MultipleNoteWindowActionMessage(selectedNoteIds, NoteWindowAction.Close));
+        _messenger.Send(new MultipleNoteWindowActionMessage(selectedNoteIds, NoteWindowAction.Close));
 
         foreach (int noteId in selectedNoteIds)
         {

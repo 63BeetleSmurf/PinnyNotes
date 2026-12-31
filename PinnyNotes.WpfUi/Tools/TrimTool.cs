@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -19,10 +18,10 @@ public class TrimTool : BaseTool, ITool
         InitializeMenuItem(
             "Trim",
             [
-                new ToolMenuAction("Start", new RelayCommand(() => MenuAction(ToolActions.TrimStart))),
-                new ToolMenuAction("End", new RelayCommand(() => MenuAction(ToolActions.TrimEnd))),
-                new ToolMenuAction("Both", new RelayCommand(() => MenuAction(ToolActions.TrimBoth))),
-                new ToolMenuAction("Empty Lines", new RelayCommand(() => MenuAction(ToolActions.TrimLines)))
+                new ToolMenuAction("Start", () => MenuAction(ToolActions.TrimStart)),
+                new ToolMenuAction("End", () => MenuAction(ToolActions.TrimEnd)),
+                new ToolMenuAction("Both", () => MenuAction(ToolActions.TrimBoth)),
+                new ToolMenuAction("Empty Lines", () => MenuAction(ToolActions.TrimLines))
             ]
         );
     }

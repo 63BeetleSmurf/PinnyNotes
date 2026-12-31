@@ -1,9 +1,7 @@
-﻿using System.Security.Cryptography;
-using System.Text;
-
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -23,11 +21,11 @@ public class HashTool : BaseTool, ITool
         InitializeMenuItem(
             "Hash",
             [
-                new ToolMenuAction("SHA512", new RelayCommand(() => MenuAction(ToolActions.HashSHA512))),
-                new ToolMenuAction("SHA384", new RelayCommand(() => MenuAction(ToolActions.HashSHA384))),
-                new ToolMenuAction("SHA256", new RelayCommand(() => MenuAction(ToolActions.HashSHA256))),
-                new ToolMenuAction("SHA1", new RelayCommand(() => MenuAction(ToolActions.HashSHA1))),
-                new ToolMenuAction("MD5", new RelayCommand(() => MenuAction(ToolActions.HashMD5)))
+                new ToolMenuAction("SHA512", () => MenuAction(ToolActions.HashSHA512)),
+                new ToolMenuAction("SHA384", () => MenuAction(ToolActions.HashSHA384)),
+                new ToolMenuAction("SHA256", () => MenuAction(ToolActions.HashSHA256)),
+                new ToolMenuAction("SHA1", () => MenuAction(ToolActions.HashSHA1)),
+                new ToolMenuAction("MD5", () => MenuAction(ToolActions.HashMD5))
             ]
         );
     }

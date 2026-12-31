@@ -1,19 +1,15 @@
-﻿using PinnyNotes.WpfUi.Commands;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace PinnyNotes.WpfUi.ViewModels;
 
-public class ReminderDialogueViewModel : INotifyPropertyChanged
+public partial class ReminderDialogueViewModel : ObservableObject
 {
     private bool _isUpdate = false;
 
     public ReminderDialogueViewModel(DateTime? reminderTrigger)
     {
         _isUpdate = (reminderTrigger is not null);
-
-        OkCommand = new(() => { CloseAction?.Invoke(true); }, () => ReminderTrigger > DateTime.Now);
-        CancelCommand = new(() => { CloseAction?.Invoke(false); });
 
         DateTime displayDate = reminderTrigger ?? DateTime.Now.AddHours(1);
 
@@ -22,17 +18,25 @@ public class ReminderDialogueViewModel : INotifyPropertyChanged
         TriggerMinute = displayDate.ToString("mm");
     }
 
-    public RelayCommand OkCommand { get; }
-    public RelayCommand CancelCommand { get; }
-
     public Action<bool>? CloseAction { get; set; }
 
     public string WindowTitle => (_isUpdate) ? "Update Reminder" : "Set Reminder";
     public string OkButtonText => (_isUpdate) ? "Update" : "Set";
 
-    public DateTime? TriggerDate { get; set => SetTriggerProperty(ref field, value); }
-    public string TriggerHour { get; set => SetTriggerProperty(ref field, value); } = "";
-    public string TriggerMinute { get; set => SetTriggerProperty(ref field, value); } = "";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErrorMessage))]
+    [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    public partial DateTime? TriggerDate { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErrorMessage))]
+    [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    public partial string TriggerHour { get; set; } = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ErrorMessage))]
+    [NotifyCanExecuteChangedFor(nameof(OkCommand))]
+    public partial string TriggerMinute { get; set; } = "";
 
     public DateTime? ReminderTrigger
     {
@@ -62,30 +66,14 @@ public class ReminderDialogueViewModel : INotifyPropertyChanged
         }
     }
 
-    public event PropertyChangedEventHandler? PropertyChanged;
+    private bool CanOk()
+        => ReminderTrigger > DateTime.Now;
 
-    private void SetTriggerProperty<T>(ref T storage, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (SetProperty(ref storage, value, propertyName))
-        {
-            OnPropertyChanged(nameof(ErrorMessage));
-            OkCommand.RaiseCanExecuteChanged();
-        }
-    }
+    [RelayCommand(CanExecute = nameof(CanOk))]
+    private void Ok()
+        => CloseAction?.Invoke(true);
 
-    private bool SetProperty<T>(ref T storage, T value, [CallerMemberName] string? propertyName = null)
-    {
-        if (Equals(storage, value))
-            return false;
-
-        storage = value;
-        OnPropertyChanged(propertyName);
-
-        return true;
-    }
-
-    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
+    [RelayCommand]
+    private void Cancel()
+        => CloseAction?.Invoke(false);
 }

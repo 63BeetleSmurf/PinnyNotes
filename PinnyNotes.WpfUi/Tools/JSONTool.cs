@@ -1,8 +1,6 @@
-﻿using System.Text.Json;
-
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
+using System.Text.Json;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -23,7 +21,7 @@ public class JsonTool : BaseTool, ITool
         InitializeMenuItem(
             "JSON",
             [
-                new ToolMenuAction("Prettify", new RelayCommand(() => MenuAction(ToolActions.JsonPrettify)))
+                new ToolMenuAction("Prettify", () => MenuAction(ToolActions.JsonPrettify))
             ]
         );
     }

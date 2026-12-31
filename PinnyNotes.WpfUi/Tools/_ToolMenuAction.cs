@@ -1,10 +1,10 @@
-﻿using System.Windows.Input;
+﻿using CommunityToolkit.Mvvm.Input;
+using System.Windows.Input;
 
 namespace PinnyNotes.WpfUi.Tools;
 
-public class ToolMenuAction(string name, ICommand? command = null, Enum? action = null)
+public class ToolMenuAction(string name, Action? action = null)
 {
-    public string Name { get; set; } = name;
-    public ICommand? Command { get; set; } = command;
-    public Enum? Action { get; set; } = action;
+    public string Name { get; } = name;
+    public ICommand? Command { get; } = (action is null) ? null : new RelayCommand(action);
 }

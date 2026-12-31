@@ -1,31 +1,31 @@
-﻿using PinnyNotes.Core.Enums;
+﻿using CommunityToolkit.Mvvm.Messaging;
+using PinnyNotes.Core.Enums;
 using PinnyNotes.Core.Repositories;
 using PinnyNotes.WpfUi.Messages;
 using System.Windows.Threading;
 
 namespace PinnyNotes.WpfUi.Services;
 
-public class ReminderService
+public class ReminderService : IRecipient<ApplicationActionMessage>, IRecipient<ReminderSetMessage>
 {
     // DispatcherTimers max wait is about 24 days, so split up long waits.
     private static readonly TimeSpan MaxTimerInterval = TimeSpan.FromDays(1);
 
-    private readonly MessengerService _messengerService;
+    private readonly IMessenger _messenger;
     private readonly NoteRepository _noteRepository;
 
     private DateTime? _nextReminderTrigger = null;
     private DispatcherTimer? _timer = null;
 
-    public ReminderService(MessengerService messengerService, NoteRepository noteRepository)
+    public ReminderService(IMessenger messenger, NoteRepository noteRepository)
     {
-        _messengerService = messengerService;
+        _messenger = messenger;
         _noteRepository = noteRepository;
 
-        _messengerService.Subscribe<ApplicationActionMessage>(OnApplicationActionMessage);
-        _messengerService.Subscribe<ReminderSetMessage>(OnReminderSetMessage);
+        _messenger.RegisterAll(this);
     }
 
-    private void OnReminderSetMessage(ReminderSetMessage message)
+    public void Receive(ReminderSetMessage message)
     {
         if (_nextReminderTrigger is not null && message.ReminderTrigger > _nextReminderTrigger)
         {
@@ -35,7 +35,7 @@ public class ReminderService
         SetReminder(message.ReminderTrigger);
     }
 
-    private void OnApplicationActionMessage(ApplicationActionMessage message)
+    public void Receive(ApplicationActionMessage message)
     {
         if (message.Action == ApplicationAction.Start)
         {
@@ -58,7 +58,7 @@ public class ReminderService
 
         if (reminderNoteIds.Length > 0)
         {
-            _messengerService.Publish(
+            _messenger.Send(
                 new ReminderTriggerMessage(reminderNoteIds)
             );
         }

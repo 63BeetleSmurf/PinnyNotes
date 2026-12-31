@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -17,8 +16,8 @@ public class UrlTool : BaseTool, ITool
         InitializeMenuItem(
             "URL",
             [
-                new ToolMenuAction("Encode", new RelayCommand(() => MenuAction(ToolActions.Encode))),
-                new ToolMenuAction("Decode", new RelayCommand(() => MenuAction(ToolActions.Decode)))
+                new ToolMenuAction("Encode", () => MenuAction(ToolActions.Encode)),
+                new ToolMenuAction("Decode", () => MenuAction(ToolActions.Decode))
             ]
         );
     }

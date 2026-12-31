@@ -1,5 +1,4 @@
 ﻿using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
 using PinnyNotes.WpfUi.Controls;
 
 namespace PinnyNotes.WpfUi.Tools;
@@ -17,8 +16,8 @@ public class Base64Tool : BaseTool, ITool
         InitializeMenuItem(
             "Base64",
             [
-                new ToolMenuAction("Encode", new RelayCommand(() => MenuAction(ToolActions.Base64Encode))),
-                new ToolMenuAction("Decode", new RelayCommand(() => MenuAction(ToolActions.Base64Decode)))
+                new ToolMenuAction("Encode", () => MenuAction(ToolActions.Base64Encode)),
+                new ToolMenuAction("Decode", () => MenuAction(ToolActions.Base64Decode))
             ]
         );
     }

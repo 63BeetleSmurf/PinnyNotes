@@ -1,8 +1,6 @@
-﻿using System.Text;
-
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Commands;
+﻿using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls;
+using System.Text;
 
 namespace PinnyNotes.WpfUi.Tools;
 
@@ -26,15 +24,15 @@ public class RemoveTool : BaseTool, ITool
         InitializeMenuItem(
             "Remove",
             [
-                new ToolMenuAction("Spaces", new RelayCommand(() => MenuAction(ToolActions.RemoveSpaces))),
-                new ToolMenuAction("Tabs", new RelayCommand(() => MenuAction(ToolActions.RemoveTabs))),
-                new ToolMenuAction("New Lines", new RelayCommand(() => MenuAction(ToolActions.RemoveNewLines))),
+                new ToolMenuAction("Spaces", () => MenuAction(ToolActions.RemoveSpaces)),
+                new ToolMenuAction("Tabs", () => MenuAction(ToolActions.RemoveTabs)),
+                new ToolMenuAction("New Lines", () => MenuAction(ToolActions.RemoveNewLines)),
                 new ToolMenuAction("-"),
-                new ToolMenuAction("Forward Slashes (/)", new RelayCommand(() => MenuAction(ToolActions.RemoveForwardSlashes))),
-                new ToolMenuAction("Back Slashes (\\)", new RelayCommand(() => MenuAction(ToolActions.RemoveBackSlashes))),
-                new ToolMenuAction("All Slashes", new RelayCommand(() => MenuAction(ToolActions.RemoveAllSlashes))),
+                new ToolMenuAction("Forward Slashes (/)", () => MenuAction(ToolActions.RemoveForwardSlashes)),
+                new ToolMenuAction("Back Slashes (\\)", () => MenuAction(ToolActions.RemoveBackSlashes)),
+                new ToolMenuAction("All Slashes", () => MenuAction(ToolActions.RemoveAllSlashes)),
                 new ToolMenuAction("-"),
-                new ToolMenuAction("Selected", new RelayCommand(() => MenuAction(ToolActions.RemoveSelected)))
+                new ToolMenuAction("Selected", () => MenuAction(ToolActions.RemoveSelected))
             ]
         );
     }

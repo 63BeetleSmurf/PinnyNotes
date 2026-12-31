@@ -1,8 +1,9 @@
-﻿using PinnyNotes.Core.Enums;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using PinnyNotes.Core.Enums;
 
 namespace PinnyNotes.WpfUi.Models;
 
-public class NoteSettingsModel : BaseModel
+public class NoteSettingsModel : ObservableObject
 {
     // General
     public double DefaultWidth { get; set => SetProperty(ref field, value); }
