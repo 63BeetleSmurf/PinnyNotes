@@ -14,6 +14,7 @@
 - Crash when closing an empty note
 - Crash when closing a note during a spell check
 - Old reminders coming back
+- Crash with reminders over 24 days
 - 
 
 

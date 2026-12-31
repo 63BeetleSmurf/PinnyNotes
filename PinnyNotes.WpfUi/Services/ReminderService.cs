@@ -7,6 +7,9 @@ namespace PinnyNotes.WpfUi.Services;
 
 public class ReminderService
 {
+    // DispatcherTimers max wait is about 24 days, so split up long waits.
+    private static readonly TimeSpan MaxTimerInterval = TimeSpan.FromDays(1);
+
     private readonly MessengerService _messengerService;
     private readonly NoteRepository _noteRepository;
 
@@ -43,19 +46,10 @@ public class ReminderService
 
     private async void OnTimerElapsed(object? sender, EventArgs e)
     {
-        _timer?.Stop();
+        ClearTimer();
 
-        if (_nextReminderTrigger is not null)
-        {
-            await CheckReminders(_nextReminderTrigger);
-
-            await SetNextReminderTrigger();
-        }
-
-        if (_nextReminderTrigger is null)
-        {
-            ClearTimer();
-        }
+        await CheckReminders();
+        await SetNextReminderTrigger();
     }
 
     private async Task CheckReminders(DateTime? targetDateTime = null)
@@ -85,22 +79,19 @@ public class ReminderService
 
     private void SetReminder(DateTime reminderTrigger)
     {
-        if (_timer is not null)
-        {
-            ClearTimer();
-        }
-
         TimeSpan timerDelay = reminderTrigger - DateTime.Now;
         if (timerDelay <= TimeSpan.Zero)
         {
             return;
         }
 
+        ClearTimer();
+
         _nextReminderTrigger = reminderTrigger;
 
         _timer = new()
         {
-            Interval = timerDelay
+            Interval = (timerDelay > MaxTimerInterval) ? MaxTimerInterval : timerDelay
         };
         _timer.Tick += OnTimerElapsed;
         _timer.Start();
