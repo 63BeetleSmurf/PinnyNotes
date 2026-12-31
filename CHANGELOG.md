@@ -12,6 +12,7 @@
 ### Fixed
 - Line count accuracy
 - Crash when closing an empty note
+- Crash when closing a note during a spell check
 - 
 
 

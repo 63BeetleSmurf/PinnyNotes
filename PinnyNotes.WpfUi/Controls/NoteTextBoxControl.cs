@@ -931,6 +931,11 @@ public partial class NoteTextBoxControl : TextBox
                 () => FindSpellingErrors(text), token
             );
 
+            if (token.IsCancellationRequested)
+            {
+                return;
+            }
+
             _currentErrors = errors;
             _adorner.UpdateErrors(errors);
         }

@@ -176,15 +176,17 @@ public class BackgroundSpellChecker : IDisposable
         if (_disposed)
             return;
 
-        if (_spellChecker != null)
+        lock (_lock)
         {
-            Marshal.ReleaseComObject(_spellChecker);
-            _spellChecker = null;
+            if (_spellChecker != null)
+            {
+                Marshal.ReleaseComObject(_spellChecker);
+                _spellChecker = null;
+            }
+
+            _disposed = true;
         }
-
-        _disposed = true;
     }
-
 
     public void Dispose()
     {
