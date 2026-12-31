@@ -13,13 +13,17 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 
 namespace PinnyNotes.WpfUi.Views;
 
 public partial class NoteWindow : Window
 {
+    private const int ColourIconSize = 16;
+
     private readonly NoteSettingsModel _noteSettings;
     private readonly MessengerService _messengerService;
     private readonly ThemeService _themeService;
@@ -79,7 +83,12 @@ public partial class NoteWindow : Window
                 Header = colourScheme.Name,
                 Command = _viewModel.ChangeThemeColourCommand,
                 CommandParameter = colourScheme.Name,
-                Icon = colourScheme.Icon
+                Icon = new Rectangle()
+                {
+                    Width = ColourIconSize,
+                    Height = ColourIconSize,
+                    Fill = new SolidColorBrush(colourScheme.IconColour)
+                }
             };
 
             NoteColourMenuItem.Items.Add(menuItem);

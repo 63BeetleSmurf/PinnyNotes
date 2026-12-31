@@ -17,6 +17,7 @@
 - Old reminders coming back
 - Crash with reminders over 24 days
 - Notes reopening when closed from the management window
+- Colour icons sometimes not appearing
 - 
 
 
