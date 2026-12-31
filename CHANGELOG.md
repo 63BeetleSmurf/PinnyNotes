@@ -13,6 +13,7 @@
 
 ### Fixed
 - Closed notes staying in memory
+- Minimised windows not being restored when opened
 - 
 
 

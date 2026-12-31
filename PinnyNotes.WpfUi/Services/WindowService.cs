@@ -9,6 +9,7 @@ using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.ViewModels;
 using PinnyNotes.WpfUi.Views;
 using System.Media;
+using System.Windows;
 
 namespace PinnyNotes.WpfUi.Services;
 
@@ -146,7 +147,7 @@ public class WindowService :
         if (!_settingsWindow.IsVisible)
             _settingsWindow.Show();
 
-        _settingsWindow.Activate();
+        ActivateWindow(_settingsWindow);
     }
 
     public void Receive(OpenManagementWindowMessage message)
@@ -171,7 +172,7 @@ public class WindowService :
     {
         if (noteId is not null && _openNoteWindows.TryGetValue((int)noteId, out NoteWindow? existingWindow))
         {
-            existingWindow.Activate();
+            ActivateWindow(existingWindow);
             return;
         }
 
@@ -211,6 +212,16 @@ public class WindowService :
         if (!_managementWindow.IsVisible)
             _managementWindow.Show();
 
-        _managementWindow.Activate();
+        ActivateWindow(_managementWindow);
+    }
+
+    private static void ActivateWindow(Window window)
+    {
+        if (window.WindowState == WindowState.Minimized)
+        {
+            window.WindowState = WindowState.Normal;
+        }
+
+        window.Activate();
     }
 }
