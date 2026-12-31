@@ -80,9 +80,9 @@ public class ReminderService
     private void SetReminder(DateTime reminderTrigger)
     {
         TimeSpan timerDelay = reminderTrigger - DateTime.Now;
-        if (timerDelay <= TimeSpan.Zero)
+        if (timerDelay < TimeSpan.Zero)
         {
-            return;
+            timerDelay = TimeSpan.Zero; // Already due, so fire straight away.
         }
 
         ClearTimer();
