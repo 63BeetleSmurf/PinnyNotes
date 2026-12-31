@@ -1,6 +1,20 @@
 # Change Log
 
 
+## v1.19.0 - Pending
+
+### Added
+- 
+
+### Changed
+- 
+
+### Fixed
+- Line count accuracy
+- Crash when closing an empty note
+- 
+
+
 ## v1.18.1 - 01/12/2026
 
 ### Fixed

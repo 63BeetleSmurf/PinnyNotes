@@ -25,6 +25,8 @@ public class NoteViewModel
 
     private readonly DispatcherTimer _saveTimer;
 
+    private bool _isClosed;
+
     public NoteViewModel(
         NoteRepository noteRepository,
         AppMetadataService appMetadataService,
@@ -119,8 +121,10 @@ public class NoteViewModel
 
     public async Task SaveNote()
     {
-        if (Note.IsSaved)
+        if (_isClosed || Note.IsSaved)
+        {
             return;
+        }
 
         await _noteRepository.Update(
             Note.ToDto()
@@ -139,6 +143,8 @@ public class NoteViewModel
 
         if (string.IsNullOrEmpty(Note.Content))
         {
+            _isClosed = true;
+
             // Delete note if empty, TO DO: Add setting for this behaviour
             await _noteRepository.Delete(Note.Id);
             _messengerService.Publish<NoteActionMessage>(new(NoteAction.Deleted, Note.ToDto()));
@@ -148,6 +154,7 @@ public class NoteViewModel
         // IsOpen is updated when users closes note via close button,
         // it's left true if windows is closed by exiting app so it will re-open with app.
         await SaveNote();
+        _isClosed = true;
 
         return false;
     }
