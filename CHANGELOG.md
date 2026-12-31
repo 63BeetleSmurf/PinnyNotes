@@ -11,6 +11,7 @@
 - 
 
 ### Fixed
+- Closed notes staying in memory
 - 
 
 

@@ -43,7 +43,6 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         _themeService = themeService;
 
         NoteSettings = _settingsService.NoteSettings;
-        NoteSettings.PropertyChanged += OnNoteSettingsChanged;
         EditorSettings = _settingsService.EditorSettings;
 
         _saveTimer = new DispatcherTimer
@@ -73,6 +72,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         }
 
         Note.PropertyChanged += Note_PropertyChanged;
+        NoteSettings.PropertyChanged += OnNoteSettingsChanged;
         _messenger.RegisterAll(this);
     }
 
@@ -136,6 +136,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     public async Task<bool> CloseNote()
     {
         _saveTimer.Stop();
+        NoteSettings.PropertyChanged -= OnNoteSettingsChanged;
         _messenger.UnregisterAll(this);
 
         _messenger.Send<NoteActionMessage>(new(NoteAction.Closed, Note.ToDto()));
