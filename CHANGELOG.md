@@ -16,6 +16,7 @@
 - Crash when closing a note during a spell check
 - Old reminders coming back
 - Crash with reminders over 24 days
+- Notes reopening when closed from the management window
 - 
 
 
