@@ -4,6 +4,7 @@
 ## v1.19.0 - Pending
 
 ### Added
+- Button to exit application in Management Window
 - 
 
 ### Changed

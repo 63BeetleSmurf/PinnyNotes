@@ -102,6 +102,12 @@ public partial class ManagementViewModel : ObservableObject, IRecipient<NoteActi
     }
 
     [RelayCommand]
+    private void Exit()
+    {
+        _messenger.Send(new ApplicationActionMessage(ApplicationAction.Close));
+    }
+
+    [RelayCommand]
     private void OpenNotes()
     {
         List<int> selectedNoteIds = [.._selectedNotePreviews.Keys]; // Selected
