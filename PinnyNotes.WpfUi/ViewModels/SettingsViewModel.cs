@@ -1,7 +1,9 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using PinnyNotes.Core.Configurations;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
+using System.Collections.ObjectModel;
 using System.Drawing.Text;
 
 namespace PinnyNotes.WpfUi.ViewModels;
@@ -10,7 +12,7 @@ public class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settingsService;
 
-    public SettingsViewModel(SettingsService settingsService)
+    public SettingsViewModel(ApplicationConfiguration applicationConfiguration, SettingsService settingsService)
     {
         _settingsService = settingsService;
 
@@ -19,7 +21,9 @@ public class SettingsViewModel : ObservableObject
         EditorSettings = _settingsService.EditorSettings;
         ToolSettings = _settingsService.ToolSettings;
 
-        IsTransparencyEnabled = (NoteSettings.TransparencyMode != TransparencyMode.Disabled);
+        IsStartWithWindowsEnabled = (applicationConfiguration.Mode == ApplicationMode.Normal);
+
+        LoadTitleBarItems();
     }
 
     public ApplicationSettingsModel ApplicationSettings { get; set; }
@@ -105,7 +109,60 @@ public class SettingsViewModel : ObservableObject
         new(ToolState.Favourite, "Favourite")
     ];
 
-    public bool IsStartWithWindowsEnabled { get; } = (((App)App.Current).ApplicationMode == ApplicationMode.Normal);
+    public bool IsStartWithWindowsEnabled { get; }
 
-    public bool IsTransparencyEnabled { get; set; }
+    public ObservableCollection<TitleBarItemModel> SelectedTitleBarItems { get; } = [];
+    public ObservableCollection<TitleBarItemModel> AvailableTitleBarItems { get; } = [];
+
+    public void LoadTitleBarItems()
+    {
+        SelectedTitleBarItems.Clear();
+        foreach (NoteTitleBarItem type in NoteSettings.TitleBarItems)
+        {
+            SelectedTitleBarItems.Add(new(type));
+        }
+
+        // The spacer is multi use so always kept available
+        AvailableTitleBarItems.Clear();
+        foreach (NoteTitleBarItem type in Enum.GetValues<NoteTitleBarItem>())
+        {
+            if (type == NoteTitleBarItem.Spacer || !NoteSettings.TitleBarItems.Contains(type))
+            {
+                AvailableTitleBarItems.Add(new(type));
+            }
+        }
+    }
+
+    public void SaveTitleBarItems()
+    {
+        NoteSettings.TitleBarItems = [.. SelectedTitleBarItems.Select(i => i.Type)];
+    }
+
+    public TitleBarItemModel MoveTitleBarItem(TitleBarItemModel item, ObservableCollection<TitleBarItemModel> target, int index)
+    {
+        if (target.Contains(item))
+        {
+            target.Move(target.IndexOf(item), Math.Min(index, target.Count - 1));
+            return item;
+        }
+
+        if (item.Type == NoteTitleBarItem.Spacer)
+        {
+            if (target == AvailableTitleBarItems)
+            {
+                SelectedTitleBarItems.Remove(item);
+                return AvailableTitleBarItems.First(i => i.Type == NoteTitleBarItem.Spacer);
+            }
+
+            item = new(NoteTitleBarItem.Spacer);
+        }
+        else
+        {
+            SelectedTitleBarItems.Remove(item);
+            AvailableTitleBarItems.Remove(item);
+        }
+
+        target.Insert(Math.Min(index, target.Count), item);
+        return item;
+    }
 }

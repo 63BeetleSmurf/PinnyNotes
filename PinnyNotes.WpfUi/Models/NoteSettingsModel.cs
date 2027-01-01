@@ -20,7 +20,18 @@ public class NoteSettingsModel : ObservableObject
     public ColourMode ColourMode { get; set => SetProperty(ref field, value); }
 
     // Transparency
-    public TransparencyMode TransparencyMode { get; set => SetProperty(ref field, value); }
+    public TransparencyMode TransparencyMode
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(IsTransparencyEnabled));
+            }
+        }
+    }
+    public bool IsTransparencyEnabled => (TransparencyMode != TransparencyMode.Disabled);
     public bool OpaqueWhenFocused { get; set => SetProperty(ref field, value); }
     public double OpaqueValue { get; set => SetProperty(ref field, value); }
     public double TransparentValue { get; set => SetProperty(ref field, value); }

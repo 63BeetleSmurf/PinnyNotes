@@ -51,7 +51,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         NoteSettings = _settingsService.NoteSettings;
         EditorSettings = _settingsService.EditorSettings;
 
-        TransparencyEnabled = (NoteSettings.TransparencyMode != TransparencyMode.Disabled);
+        TransparencyEnabled = NoteSettings.IsTransparencyEnabled;
 
         _saveTimer = new DispatcherTimer
         {

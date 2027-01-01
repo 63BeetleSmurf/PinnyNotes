@@ -33,6 +33,93 @@
                 <Setter Property="Margin" Value="0,0,0,4" />
                 <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
             </Style>
+            <!-- Title bar editor -->
+            <DataTemplate x:Key="TitleBarItemTemplate">
+                <ContentControl Focusable="False">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Type}" Value="Spacer">
+                                    <Setter Property="ContentTemplate">
+                                        <Setter.Value>
+                                            <DataTemplate>
+                                                <titleBar:TitleBarBorderSpacer />
+                                            </DataTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Type}" Value="NewNoteButton">
+                                    <Setter Property="ContentTemplate">
+                                        <Setter.Value>
+                                            <DataTemplate>
+                                                <titleBar:NewNoteButton IconStroke="#464646" Margin="5,10,5,10" />
+                                            </DataTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Type}" Value="PinButton">
+                                    <Setter Property="ContentTemplate">
+                                        <Setter.Value>
+                                            <DataTemplate>
+                                                <titleBar:PinButton IconFill="#464646" Margin="5,10,5,10" />
+                                            </DataTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Type}" Value="CloseButton">
+                                    <Setter Property="ContentTemplate">
+                                        <Setter.Value>
+                                            <DataTemplate>
+                                                <titleBar:CloseButton IconStroke="#464646" Margin="5,10,5,10" />
+                                            </DataTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Type}" Value="MinimiseButton">
+                                    <Setter Property="ContentTemplate">
+                                        <Setter.Value>
+                                            <DataTemplate>
+                                                <titleBar:MinimiseButton IconStroke="#464646" Margin="5,10,5,10" />
+                                            </DataTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Type}" Value="MaximiseButton">
+                                    <Setter Property="ContentTemplate">
+                                        <Setter.Value>
+                                            <DataTemplate>
+                                                <titleBar:MaximiseButton IconStroke="#464646" Margin="5,10,5,10" />
+                                            </DataTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
+            </DataTemplate>
+            <Style x:Key="TitleBarItemsStyle" TargetType="ItemsControl">
+                <Setter Property="Width" Value="300" />
+                <Setter Property="Height" Value="40" />
+                <Setter Property="AllowDrop" Value="True" />
+                <Setter Property="ItemTemplate" Value="{StaticResource TitleBarItemTemplate}" />
+                <Setter Property="ItemsPanel">
+                    <Setter.Value>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="ItemContainerStyle">
+                    <Setter.Value>
+                        <Style TargetType="ContentPresenter">
+                            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="TitleBarItem_PreviewMouseLeftButtonDown" />
+                        </Style>
+                    </Setter.Value>
+                </Setter>
+                <EventSetter Event="DragOver" Handler="TitleBarItems_DragOver" />
+                <EventSetter Event="Drop" Handler="TitleBarItems_Drop" />
+            </Style>
         </Grid.Resources>
 
         <Grid.RowDefinitions>
@@ -171,19 +258,13 @@
                                 <Border>
                                     <DockPanel LastChildFill="True">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Vertical">
-                                            <StackPanel x:Name="SelectedTitleBarItemsPanel"
-                                                        Orientation="Horizontal"
-                                                        Width="300"
-                                                        Height="40"
-                                                        Background="#fef7b1"
-                                                        Margin="0,0,0,5"/>
-                                            <StackPanel x:Name="AvailableTitleBarItemsPanel"
-                                                        Orientation="Horizontal"
-                                                        Width="300"
-                                                        Height="40"
-                                                        Background="#FFFCDD">
-                                                <titleBar:TitleBarBorderSpacer x:Name="BaseTitleBarSpacerItem"/>
-                                            </StackPanel>
+                                            <ItemsControl ItemsSource="{Binding SelectedTitleBarItems}"
+                                                          Style="{StaticResource TitleBarItemsStyle}"
+                                                          Background="#FEF7B1"
+                                                          Margin="0,0,0,5" />
+                                            <ItemsControl ItemsSource="{Binding AvailableTitleBarItems}"
+                                                          Style="{StaticResource TitleBarItemsStyle}"
+                                                          Background="#FFFCDD" />
                                         </StackPanel>
                                         <TextBlock Text="Title bar items"/>
                                     </DockPanel>
@@ -248,7 +329,7 @@
 
                                 <Border>
                                     <DockPanel LastChildFill="True">
-                                        <CheckBox DockPanel.Dock="Right" IsEnabled="{Binding IsTransparencyEnabled}" IsChecked="{Binding NoteSettings.OpaqueWhenFocused}" />
+                                        <CheckBox DockPanel.Dock="Right" IsEnabled="{Binding NoteSettings.IsTransparencyEnabled}" IsChecked="{Binding NoteSettings.OpaqueWhenFocused}" />
                                         <TextBlock Text="Opaque when focused"/>
                                     </DockPanel>
                                 </Border>
@@ -264,7 +345,7 @@
                                                 LargeChange="0.1"
                                                 TickPlacement="BottomRight"
                                                 Width="150"
-                                                IsEnabled="{Binding IsTransparencyEnabled}"
+                                                IsEnabled="{Binding NoteSettings.IsTransparencyEnabled}"
                                                 Value="{Binding NoteSettings.OpaqueValue}" />
                                         <TextBlock Text="Opaque value"/>
                                     </DockPanel>
@@ -281,7 +362,7 @@
                                                 LargeChange="0.1"
                                                 TickPlacement="BottomRight"
                                                 Width="150"
-                                                IsEnabled="{Binding IsTransparencyEnabled}"
+                                                IsEnabled="{Binding NoteSettings.IsTransparencyEnabled}"
                                                 Value="{Binding NoteSettings.TransparentValue}" />
                                         <TextBlock Text="Transparent value"/>
                                     </DockPanel>

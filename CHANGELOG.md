@@ -23,6 +23,8 @@
 - Notes reopening at the wrong size or position
 - Crash when saving a note to file that's in use
 - Notes sometimes opening on top of eachother
+- Transparency settings not being enabled when transparency is enabled
+- Title bar items appearing moved when dropped outside of the title bar
 - 
 
 

@@ -136,6 +136,8 @@ public partial class App : Application, IRecipient<ApplicationActionMessage>
 
     private void ConfigureServices(IServiceCollection services)
     {
+        services.AddSingleton(new ApplicationConfiguration(ApplicationMode));
+
         services.AddSingleton(
             provider => new DatabaseConfiguration(ApplicationMode)
         );
