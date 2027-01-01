@@ -11,6 +11,7 @@ using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
 using PinnyNotes.WpfUi.Themes;
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -22,6 +23,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     private readonly NoteRepository _noteRepository;
     private readonly AppMetadataService _appMetadataService;
     private readonly SettingsService _settingsService;
+    private readonly DialogueService _dialogueService;
     private readonly IMessenger _messenger;
     private readonly ThemeService _themeService;
 
@@ -36,6 +38,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         NoteRepository noteRepository,
         AppMetadataService appMetadataService,
         SettingsService settingsService,
+        DialogueService dialogueService,
         IMessenger messenger,
         ThemeService themeService
     )
@@ -43,6 +46,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         _noteRepository = noteRepository;
         _appMetadataService = appMetadataService;
         _settingsService = settingsService;
+        _dialogueService = dialogueService;
         _messenger = messenger;
         _themeService = themeService;
 
@@ -338,6 +342,58 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     {
         Note.ThemeColourScheme = colourScheme;
         UpdateBrushes();
+    }
+
+    [RelayCommand]
+    private void NewNote()
+    {
+        _messenger.Send(new OpenNoteWindowMessage(ParentNote: Note));
+    }
+
+    [RelayCommand]
+    private void SaveToFile()
+    {
+        string? fileName = _dialogueService.ShowSaveFileDialogue(this);
+        if (fileName is null)
+        {
+            return;
+        }
+
+        try
+        {
+            File.WriteAllText(fileName, Note.Content);
+        }
+        catch (Exception ex)
+        {
+            _dialogueService.ShowError($"Could not save the file.\n\n{ex.Message}");
+        }
+    }
+
+    [RelayCommand]
+    private async Task SetReminder()
+    {
+        DateTime? reminder = _dialogueService.ShowReminderDialogue(this, Note.ReminderTrigger);
+        if (reminder is null)
+        {
+            return;
+        }
+
+        Note.ReminderTrigger = reminder;
+        await SaveNote();
+
+        _messenger.Send(new ReminderSetMessage(Note.Id, reminder.Value));
+    }
+
+    [RelayCommand]
+    private void OpenManagement()
+    {
+        _messenger.Send(new OpenManagementWindowMessage());
+    }
+
+    [RelayCommand]
+    private void OpenSettings()
+    {
+        _messenger.Send(new OpenSettingsWindowMessage(Note.Id));
     }
 
     private void OnNoteSettingsChanged(object? sender, PropertyChangedEventArgs e)

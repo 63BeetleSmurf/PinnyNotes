@@ -1,5 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
-using Microsoft.Win32;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls.TitleBar;
 using PinnyNotes.WpfUi.Helpers;
@@ -9,7 +8,6 @@ using PinnyNotes.WpfUi.Services;
 using PinnyNotes.WpfUi.Themes;
 using PinnyNotes.WpfUi.ViewModels;
 using System.ComponentModel;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -232,9 +230,9 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
 
                     NewNoteButton newNoteButton = new()
                     {
+                        Command = _viewModel.NewNoteCommand,
                         Margin = new Thickness(5, 0, 5, 0)
                     };
-                    newNoteButton.Click += NewNoteButton_Click;
                     newNoteButton.SetBinding(NewNoteButton.IconStrokeProperty, new Binding(nameof(NoteViewModel.TitleGridButtonForeground)) { Source = _viewModel });
 
                     TitleBarPanel.Children.Add(newNoteButton);
@@ -304,13 +302,6 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         }
     }
 
-    private void NewNoteButton_Click(object sender, RoutedEventArgs e)
-    {
-        _messenger.Send(
-            new OpenNoteWindowMessage(ParentNote: _viewModel.Note)
-        );
-    }
-
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
@@ -350,49 +341,10 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         hideTitleBar.Begin();
     }
 
-    private void SaveMenuItem_Click(object sender, RoutedEventArgs e)
-    {
-        SaveFileDialog saveFileDialog = new()
-        {
-            Filter = "Text Documents (*.txt)|*.txt|All Files|*"
-        };
-
-        if (saveFileDialog.ShowDialog(this) == false)
-            return;
-
-        File.WriteAllText(saveFileDialog.FileName, NoteTextBox.Text);
-    }
-
     private void ResetMenuItem_Click(object sender, RoutedEventArgs e)
     {
         Width = _noteSettings.DefaultWidth;
         Height = _noteSettings.DefaultHeight;
-    }
-
-    private async void SetReminderMenuItem_Click(object sender, RoutedEventArgs e)
-    {
-        DateTime? reminder = DialogueService.ShowReminderDialogue(this, _viewModel.Note.ReminderTrigger);
-        if (reminder is null)
-        {
-            return;
-        }
-
-        _viewModel.Note.ReminderTrigger = reminder;
-        await _viewModel.SaveNote();
-
-        _messenger.Send(
-            new ReminderSetMessage(_viewModel.Note.Id, reminder.Value)
-        );
-    }
-
-    private void ManagementMenuItem_Click(object sender, RoutedEventArgs e)
-    {
-        _messenger.Send(new OpenManagementWindowMessage());
-    }
-
-    private void SettingsMenuItem_Click(object sender, RoutedEventArgs e)
-    {
-        _messenger.Send(new OpenSettingsWindowMessage(this));
     }
 
     #endregion

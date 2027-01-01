@@ -25,6 +25,7 @@ public class WindowService :
     private readonly IServiceProvider _serviceProvider;
     private readonly IMessenger _messenger;
     private readonly SettingsService _settingsService;
+    private readonly DialogueService _dialogueService;
     private readonly NoteRepository _noteRepository;
 
     private readonly Dictionary<int, NoteWindow> _openNoteWindows = [];
@@ -35,12 +36,14 @@ public class WindowService :
         IServiceProvider serviceProvider,
         IMessenger messenger,
         SettingsService settingsService,
+        DialogueService dialogueService,
         NoteRepository noteRepository
     )
     {
         _serviceProvider = serviceProvider;
         _messenger = messenger;
         _settingsService = settingsService;
+        _dialogueService = dialogueService;
         _noteRepository = noteRepository;
 
         _messenger.RegisterAll(this);
@@ -150,7 +153,7 @@ public class WindowService :
             _settingsWindow.Closed += (s, e) => _settingsWindow = null;
         }
 
-        _settingsWindow.Owner = message.Owner;
+        _settingsWindow.Owner = (message.OwnerNoteId is not null) ? _openNoteWindows.GetValueOrDefault((int)message.OwnerNoteId) : null;
 
         if (!_settingsWindow.IsVisible)
             _settingsWindow.Show();
@@ -196,7 +199,7 @@ public class WindowService :
         }
         catch (Exception ex)
         {
-            DialogueService.ShowError($"Could not open the note.\n\n{ex.Message}");
+            _dialogueService.ShowError($"Could not open the note.\n\n{ex.Message}");
         }
     }
 

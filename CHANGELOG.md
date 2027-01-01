@@ -21,6 +21,7 @@
 - Management window previews not updating when colour mode changed
 - Opacity not updating when a note is pinned or unpinned
 - Notes reopening at the wrong size or position
+- Crash when saving a note to file that's in use
 - 
 
 
