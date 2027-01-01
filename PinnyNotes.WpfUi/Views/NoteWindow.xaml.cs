@@ -65,13 +65,6 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         InitializeTitleBar();
     }
 
-    public void CloseNote()
-    {
-        // Mark as closed so the note won't be restored at next start.
-        _viewModel.Note.IsOpen = false;
-        Close();
-    }
-
     private void InitializeTitleBar()
     {
         UpdateTitleBarItems();
@@ -305,7 +298,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
 
     private void CloseButton_Click(object sender, RoutedEventArgs e)
     {
-        CloseNote();
+        Close();
     }
 
     private void MinimiseButton_Click(object sender, RoutedEventArgs e)

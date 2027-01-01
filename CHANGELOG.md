@@ -14,6 +14,7 @@
 ### Fixed
 - Closed notes staying in memory
 - Minimised windows not being restored when opened
+- Notes closed with Alt+F4 reopening at next start
 - 
 
 

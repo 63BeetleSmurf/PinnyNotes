@@ -196,7 +196,7 @@ public class WindowService :
     {
         if (_openNoteWindows.TryGetValue(noteId, out NoteWindow? window) && window.IsLoaded)
         {
-            window.CloseNote();
+            window.Close();
             _openNoteWindows.Remove(noteId);
         }
     }

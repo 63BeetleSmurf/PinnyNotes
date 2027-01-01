@@ -74,6 +74,9 @@ public partial class App : Application, IRecipient<ApplicationActionMessage>
         IMessenger messenger = Services.GetRequiredService<IMessenger>();
         messenger.RegisterAll(this);
 
+        // Signing out or shutting down Windows also closes the app.
+        SessionEnding += (_, _) => messenger.Send(new ApplicationActionMessage(ApplicationAction.Close));
+
         // Spawn a thread which will be waiting for our event
         Thread thread = new(
             () => {

@@ -16,7 +16,7 @@ using System.Windows.Threading;
 
 namespace PinnyNotes.WpfUi.ViewModels;
 
-public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTriggerMessage>
+public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTriggerMessage>, IRecipient<ApplicationActionMessage>
 {
     private readonly NoteRepository _noteRepository;
     private readonly AppMetadataService _appMetadataService;
@@ -27,6 +27,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     private readonly DispatcherTimer _saveTimer;
 
     private bool _isClosed;
+    private bool _isAppClosing;
 
     public NoteViewModel(
         NoteRepository noteRepository,
@@ -139,6 +140,12 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         NoteSettings.PropertyChanged -= OnNoteSettingsChanged;
         _messenger.UnregisterAll(this);
 
+        // Notes still open when the app exits are left as open, so they are restored at next start.
+        if (!_isAppClosing)
+        {
+            Note.IsOpen = false;
+        }
+
         _messenger.Send<NoteActionMessage>(new(NoteAction.Closed, Note.ToDto()));
 
         if (string.IsNullOrEmpty(Note.Content))
@@ -151,8 +158,6 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
             return false;
         }
 
-        // IsOpen is updated when users closes note via close button,
-        // it's left true if windows is closed by exiting app so it will re-open with app.
         await SaveNote();
         _isClosed = true;
 
@@ -360,6 +365,14 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         if (message.NoteIds.Contains(Note.Id))
         {
             Note.ReminderTrigger = null;
+        }
+    }
+
+    public void Receive(ApplicationActionMessage message)
+    {
+        if (message.Action == ApplicationAction.Close)
+        {
+            _isAppClosing = true;
         }
     }
 
