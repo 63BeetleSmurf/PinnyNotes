@@ -153,6 +153,7 @@ public partial class App : Application, IRecipient<ApplicationActionMessage>
         services.AddSingleton<ThemeService>();
         services.AddTransient<ReminderService>();
         services.AddSingleton<DialogueService>();
+        services.AddSingleton<NotePositionService>();
 
         services.AddTransient<SettingsWindow>();
         services.AddTransient<SettingsViewModel>();

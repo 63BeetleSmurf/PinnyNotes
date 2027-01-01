@@ -24,7 +24,6 @@
         Height="{Binding Note.Height, Mode=OneTime}"
         AllowsTransparency="{Binding TransparencyEnabled}"
         Opacity="{Binding Opacity}"
-        ShowInTaskbar="{Binding ShowInTaskbar}"
         Background="{Binding Background}"
         BorderBrush="{Binding BorderBrush}"
         Topmost="{Binding Note.IsPinned}"

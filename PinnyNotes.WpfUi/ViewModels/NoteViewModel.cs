@@ -3,9 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using PinnyNotes.Core.Enums;
 using PinnyNotes.Core.Repositories;
-using PinnyNotes.WpfUi.Helpers;
-using PinnyNotes.WpfUi.Interop;
-using PinnyNotes.WpfUi.Interop.Constants;
 using PinnyNotes.WpfUi.Messages;
 using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
@@ -24,6 +21,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     private readonly AppMetadataService _appMetadataService;
     private readonly SettingsService _settingsService;
     private readonly DialogueService _dialogueService;
+    private readonly NotePositionService _notePositionService;
     private readonly IMessenger _messenger;
     private readonly ThemeService _themeService;
 
@@ -32,13 +30,12 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     private bool _isClosed;
     private bool _isAppClosing;
 
-    private nint _windowHandle;
-
     public NoteViewModel(
         NoteRepository noteRepository,
         AppMetadataService appMetadataService,
         SettingsService settingsService,
         DialogueService dialogueService,
+        NotePositionService notePositionService,
         IMessenger messenger,
         ThemeService themeService
     )
@@ -47,6 +44,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         _appMetadataService = appMetadataService;
         _settingsService = settingsService;
         _dialogueService = dialogueService;
+        _notePositionService = notePositionService;
         _messenger = messenger;
         _themeService = themeService;
 
@@ -81,7 +79,6 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
 
     public bool TransparencyEnabled { get; } // Can't be changed once the window is open
     public double Opacity { get; private set => SetProperty(ref field, value); }
-    public bool ShowInTaskbar { get; private set => SetProperty(ref field, value); }
 
     public Brush Background { get; private set => SetProperty(ref field, value); } = Brushes.LightGray;
     public Brush BorderBrush { get; private set => SetProperty(ref field, value); } = Brushes.DarkGray;
@@ -92,11 +89,11 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     public string SetReminderMenuHeader
         => (Note.ReminderTrigger is null) ? "Set reminder" : "Update reminder";
 
-    public async Task Initialize(int? noteId = null, NoteModel? parent = null, nint? parentWindowHandle = null)
+    public async Task Initialize(int? noteId = null, NoteModel? parent = null, Rect? screenBounds = null)
     {
         if (noteId is null)
         {
-            await CreateNewNote(parent, parentWindowHandle);
+            await CreateNewNote(parent, screenBounds);
         }
         else
         {
@@ -106,27 +103,16 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         Note.PropertyChanged += Note_PropertyChanged;
         NoteSettings.PropertyChanged += OnNoteSettingsChanged;
         _messenger.RegisterAll(this);
-    }
-
-    public void OnWindowLoaded(nint windowHandle)
-    {
-        _windowHandle = windowHandle;
-        UpdateVisibility();
-
         _saveTimer.Start();
     }
 
-    public void OnWindowMoved(double left, double top)
+    public void UpdateGravity(Rect screenBounds)
     {
         // Reset gravity depending what position the note was moved to.
         // This does not effect the saved start up setting, only what
         // direction new child notes will go towards.
-        Note.X = left;
-        Note.Y = top;
-
-        Rect screenBounds = ScreenHelper.GetCurrentScreenBounds(_windowHandle);
-        Note.GravityX = (left - screenBounds.X < screenBounds.Width / 2) ? 1 : -1;
-        Note.GravityY = (top - screenBounds.Y < screenBounds.Height / 2) ? 1 : -1;
+        Note.GravityX = (Note.X - screenBounds.X < screenBounds.Width / 2) ? 1 : -1;
+        Note.GravityY = (Note.Y - screenBounds.Y < screenBounds.Height / 2) ? 1 : -1;
     }
 
     private void UpdateOpacity()
@@ -195,11 +181,11 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         return false;
     }
 
-    private async Task CreateNewNote(NoteModel? parent = null, nint? parentWindowHandle = null)
+    private async Task CreateNewNote(NoteModel? parent = null, Rect? screenBounds = null)
     {
         Note = new(NoteSettings, _themeService.GetNewNoteColourSchemeName(parent?.ThemeColourScheme));
 
-        InitNotePosition(parent, parentWindowHandle);
+        _notePositionService.SetInitialPosition(Note, parent, screenBounds);
         UpdateBrushes();
         UpdateOpacity();
 
@@ -227,101 +213,6 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
     private async void OnSaveTimerTick(object? sender, EventArgs e)
     {
         await SaveNote();
-    }
-
-    private void InitNotePosition(NoteModel? parent = null, nint? parentWindowHandle = null)
-    {
-        int noteMargin = 45;
-
-        Point position = new(0, 0);
-        Rect screenBounds = (parentWindowHandle is not null) ? ScreenHelper.GetCurrentScreenBounds((nint)parentWindowHandle) : ScreenHelper.GetPrimaryScreenBounds();
-
-        if (parent != null)
-        {
-            Note.GravityX = parent.GravityX;
-            Note.GravityY = parent.GravityY;
-
-            position.X = parent.X + (noteMargin * Note.GravityX);
-            position.Y = parent.Y + (noteMargin * Note.GravityY);
-        }
-        else
-        {
-            int screenMargin = 78;
-
-            switch (NoteSettings.StartupPosition)
-            {
-                case StartupPosition.TopLeft:
-                case StartupPosition.MiddleLeft:
-                case StartupPosition.BottomLeft:
-                    position.X = screenBounds.Left + screenMargin;
-                    Note.GravityX = 1;
-                    break;
-                case StartupPosition.TopCentre:
-                case StartupPosition.MiddleCentre:
-                case StartupPosition.BottomCentre:
-                    position.X = screenBounds.Left + screenBounds.Width / 2 - Note.Width / 2;
-                    Note.GravityX = 1;
-                    break;
-                case StartupPosition.TopRight:
-                case StartupPosition.MiddleRight:
-                case StartupPosition.BottomRight:
-                    position.X = screenBounds.Left + screenBounds.Width - screenMargin - Note.Width;
-                    Note.GravityX = -1;
-                    break;
-            }
-
-            switch (NoteSettings.StartupPosition)
-            {
-                case StartupPosition.TopLeft:
-                case StartupPosition.TopCentre:
-                case StartupPosition.TopRight:
-                    position.Y = screenBounds.Top + screenMargin;
-                    Note.GravityY = 1;
-                    break;
-                case StartupPosition.MiddleLeft:
-                case StartupPosition.MiddleCentre:
-                case StartupPosition.MiddleRight:
-                    position.Y = screenBounds.Top + screenBounds.Height / 2 - Note.Height / 2;
-                    Note.GravityY = -1;
-                    break;
-                case StartupPosition.BottomLeft:
-                case StartupPosition.BottomCentre:
-                case StartupPosition.BottomRight:
-                    position.Y = screenBounds.Top + screenBounds.Height - screenMargin - Note.Height;
-                    Note.GravityY = -1;
-                    break;
-            }
-        }
-
-        // Apply noteMargin if another note is already in that position
-        if (Application.Current.Windows.Count > 1)
-        {
-            Window[] otherWindows = new Window[Application.Current.Windows.Count];
-            Application.Current.Windows.CopyTo(otherWindows, 0);
-            while (otherWindows.Any(w => w.Left == position.X && w.Top == position.Y))
-            {
-                double newX = position.X + (noteMargin * Note.GravityX);
-                if (newX < screenBounds.Left)
-                    newX = screenBounds.Left;
-                else if (newX + Note.Width > screenBounds.Right)
-                    newX = screenBounds.Right - Note.Width;
-
-                double newY = position.Y + (noteMargin * Note.GravityY);
-                if (newY < screenBounds.Top)
-                    newY = screenBounds.Top;
-                else if (newY + Note.Height > screenBounds.Bottom)
-                    newY = screenBounds.Bottom - Note.Height;
-
-                if (position.X == newX && position.Y == newY)
-                    break;
-
-                position.X = newX;
-                position.Y = newY;
-            }
-        }
-
-        Note.X = position.X;
-        Note.Y = position.Y;
     }
 
     private void UpdateBrushes()
@@ -409,37 +300,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
             case nameof(NoteSettingsModel.ColourMode):
                 UpdateBrushes();
                 break;
-            case nameof(NoteSettingsModel.VisibilityMode):
-                UpdateVisibility();
-                break;
         }
-    }
-
-    private void UpdateVisibility()
-    {
-        if (_windowHandle == 0)
-            return;
-
-        nint exStyle = User32.GetWindowLongPtrW(_windowHandle, GWL.EXSTYLE);
-
-        switch (NoteSettings.VisibilityMode)
-        {
-            default:
-            case VisibilityMode.ShowInTaskbar:
-                exStyle &= ~WS_EX.TOOLWINDOW;
-                ShowInTaskbar = true;
-                break;
-            case VisibilityMode.HideInTaskbar:
-                exStyle &= ~WS_EX.TOOLWINDOW;
-                ShowInTaskbar = false;
-                break;
-            case VisibilityMode.HideInTaskbarAndTaskSwitcher:
-                exStyle |= WS_EX.TOOLWINDOW;
-                ShowInTaskbar = false;
-                break;
-        }
-
-        _ = User32.SetWindowLongPtrW(_windowHandle, GWL.EXSTYLE, exStyle);
     }
 
     public void Receive(ReminderTriggerMessage message)

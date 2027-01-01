@@ -2,6 +2,8 @@
 using PinnyNotes.Core.Enums;
 using PinnyNotes.WpfUi.Controls.TitleBar;
 using PinnyNotes.WpfUi.Helpers;
+using PinnyNotes.WpfUi.Interop;
+using PinnyNotes.WpfUi.Interop.Constants;
 using PinnyNotes.WpfUi.Messages;
 using PinnyNotes.WpfUi.Models;
 using PinnyNotes.WpfUi.Services;
@@ -55,7 +57,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         MouseDown += NoteWindow_MouseDown;
         MouseEnter += Window_MouseEnter;
         MouseLeave += Window_MouseLeave;
-        Loaded += Window_Loaded;
+        SourceInitialized += NoteWindow_SourceInitialized;
         LocationChanged += NoteWindow_BoundsChanged;
         SizeChanged += NoteWindow_BoundsChanged;
         StateChanged += NoteWindow_StateChanged;
@@ -89,11 +91,29 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         }
     }
 
-    private void Window_Loaded(object sender, RoutedEventArgs e)
+    private void NoteWindow_SourceInitialized(object? sender, EventArgs e)
     {
-        _viewModel.OnWindowLoaded(
-            ScreenHelper.GetWindowHandle(this)
-        );
+        UpdateVisibility();
+    }
+
+    private void UpdateVisibility()
+    {
+        ShowInTaskbar = (_noteSettings.VisibilityMode == VisibilityMode.ShowInTaskbar);
+
+        // Tool windows are hidden from the task switcher.
+        nint windowHandle = ScreenHelper.GetWindowHandle(this);
+        nint exStyle = User32.GetWindowLongPtrW(windowHandle, GWL.EXSTYLE);
+
+        if (_noteSettings.VisibilityMode == VisibilityMode.HideInTaskbarAndTaskSwitcher)
+        {
+            exStyle |= WS_EX.TOOLWINDOW;
+        }
+        else
+        {
+            exStyle &= ~WS_EX.TOOLWINDOW;
+        }
+
+        _ = User32.SetWindowLongPtrW(windowHandle, GWL.EXSTYLE, exStyle);
     }
 
     private void NoteWindow_MouseDown(object sender, MouseButtonEventArgs e)
@@ -105,7 +125,9 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
 
         DragMove();
 
-        _viewModel.OnWindowMoved(Left, Top);
+        _viewModel.UpdateGravity(
+            ScreenHelper.GetCurrentScreenBounds(ScreenHelper.GetWindowHandle(this))
+        );
     }
 
     private void NoteWindow_BoundsChanged(object? sender, EventArgs e)
@@ -207,6 +229,9 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         {
             case nameof(NoteSettingsModel.TitleBarItems):
                 UpdateTitleBarItems();
+                break;
+            case nameof(NoteSettingsModel.VisibilityMode):
+                UpdateVisibility();
                 break;
         }
     }

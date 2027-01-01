@@ -114,9 +114,9 @@ public class WindowService :
             parentWindow = _managementWindow;
         }
 
-        nint? parentWindowHandle = (parentWindow is not null) ? ScreenHelper.GetWindowHandle(parentWindow) : null;
+        Rect? screenBounds = (parentWindow is not null) ? ScreenHelper.GetCurrentScreenBounds(ScreenHelper.GetWindowHandle(parentWindow)) : null;
 
-        _ = OpenNoteWindow(message.NoteId, message.ParentNote, parentWindowHandle);
+        _ = OpenNoteWindow(message.NoteId, message.ParentNote, screenBounds);
     }
 
     public void Receive(MultipleNoteWindowActionMessage message)
@@ -179,7 +179,7 @@ public class WindowService :
         }
     }
 
-    private async Task OpenNoteWindow(int? noteId = null, NoteModel? parentNote = null, nint? parentWindowHandle = null)
+    private async Task OpenNoteWindow(int? noteId = null, NoteModel? parentNote = null, Rect? screenBounds = null)
     {
         if (noteId is not null && _openNoteWindows.TryGetValue((int)noteId, out NoteWindow? existingWindow))
         {
@@ -190,7 +190,7 @@ public class WindowService :
         try
         {
             NoteViewModel viewModel = _serviceProvider.GetRequiredService<NoteViewModel>();
-            await viewModel.Initialize(noteId, parentNote, parentWindowHandle);
+            await viewModel.Initialize(noteId, parentNote, screenBounds);
 
             NoteWindow window = ActivatorUtilities.CreateInstance<NoteWindow>(_serviceProvider, viewModel);
             window.Show();
