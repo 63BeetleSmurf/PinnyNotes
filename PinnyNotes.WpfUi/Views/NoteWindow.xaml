@@ -18,10 +18,10 @@
 
         FocusManager.FocusedElement="{Binding ElementName=NoteTextBox}"
 
-        Left="{Binding Note.X}"
-        Top="{Binding Note.Y}"
-        Width="{Binding Note.Width, Mode=TwoWay}"
-        Height="{Binding Note.Height, Mode=TwoWay}"
+        Left="{Binding Note.X, Mode=OneTime}"
+        Top="{Binding Note.Y, Mode=OneTime}"
+        Width="{Binding Note.Width, Mode=OneTime}"
+        Height="{Binding Note.Height, Mode=OneTime}"
         AllowsTransparency="{Binding TransparencyEnabled}"
         Opacity="{Binding Opacity}"
         ShowInTaskbar="{Binding ShowInTaskbar}"

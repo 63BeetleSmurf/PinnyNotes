@@ -58,6 +58,8 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         MouseEnter += Window_MouseEnter;
         MouseLeave += Window_MouseLeave;
         Loaded += Window_Loaded;
+        LocationChanged += NoteWindow_BoundsChanged;
+        SizeChanged += NoteWindow_BoundsChanged;
         StateChanged += NoteWindow_StateChanged;
 
         TitleBarPanel.MouseDown += TitleBar_MouseDown;
@@ -106,6 +108,21 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         DragMove();
 
         _viewModel.OnWindowMoved(Left, Top);
+    }
+
+    private void NoteWindow_BoundsChanged(object? sender, EventArgs e)
+    {
+        // Keep the normal size and position when minimised or maximised.
+        // WindowState can be out of date here, so ask Windows instead.
+        if (ScreenHelper.IsMinimisedOrMaximised(this))
+        {
+            return;
+        }
+
+        _viewModel.Note.X = Left;
+        _viewModel.Note.Y = Top;
+        _viewModel.Note.Width = ActualWidth;
+        _viewModel.Note.Height = ActualHeight;
     }
 
     private async void NoteWindow_StateChanged(object? sender, EventArgs e)

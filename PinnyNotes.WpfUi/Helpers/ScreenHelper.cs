@@ -15,6 +15,13 @@ public static class ScreenHelper
         return new WindowInteropHelper(window).Handle;
     }
 
+    public static bool IsMinimisedOrMaximised(Window window)
+    {
+        nint windowHandle = GetWindowHandle(window);
+
+        return User32.IsIconic(windowHandle) || User32.IsZoomed(windowHandle);
+    }
+
     public static Rect GetCurrentScreenBounds(nint windowHandle)
     {
         MONITORINFO monitorInfo = new();

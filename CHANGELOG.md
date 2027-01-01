@@ -20,6 +20,7 @@
 - Notes being saved when focus changed
 - Management window previews not updating when colour mode changed
 - Opacity not updating when a note is pinned or unpinned
+- Notes reopening at the wrong size or position
 - 
 
 
