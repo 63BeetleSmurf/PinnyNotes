@@ -101,11 +101,19 @@ public class WindowService :
 
     public void Receive(OpenNoteWindowMessage message)
     {
-        nint? managementWindowHandle = null;
-        if (_managementWindow is not null && message.isManagementWindowParent)
-            managementWindowHandle = ScreenHelper.GetWindowHandle(_managementWindow);
+        Window? parentWindow = null;
+        if (message.ParentNote is not null)
+        {
+            parentWindow = _openNoteWindows.GetValueOrDefault(message.ParentNote.Id);
+        }
+        else if (message.isManagementWindowParent)
+        {
+            parentWindow = _managementWindow;
+        }
 
-        _ = OpenNoteWindow(message.NoteId, message.ParentNote, managementWindowHandle);
+        nint? parentWindowHandle = (parentWindow is not null) ? ScreenHelper.GetWindowHandle(parentWindow) : null;
+
+        _ = OpenNoteWindow(message.NoteId, message.ParentNote, parentWindowHandle);
     }
 
     public void Receive(MultipleNoteWindowActionMessage message)
@@ -168,7 +176,7 @@ public class WindowService :
         }
     }
 
-    private async Task OpenNoteWindow(int? noteId = null, NoteModel? parentNote = null, nint? managementWindowHandle = null)
+    private async Task OpenNoteWindow(int? noteId = null, NoteModel? parentNote = null, nint? parentWindowHandle = null)
     {
         if (noteId is not null && _openNoteWindows.TryGetValue((int)noteId, out NoteWindow? existingWindow))
         {
@@ -179,7 +187,7 @@ public class WindowService :
         try
         {
             NoteViewModel viewModel = _serviceProvider.GetRequiredService<NoteViewModel>();
-            await viewModel.Initialize(noteId, parentNote, managementWindowHandle);
+            await viewModel.Initialize(noteId, parentNote, parentWindowHandle);
 
             NoteWindow window = ActivatorUtilities.CreateInstance<NoteWindow>(_serviceProvider, viewModel);
             window.Show();

@@ -1,9 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using PinnyNotes.Core.DataTransferObjects;
-using PinnyNotes.Core.Enums;
-using PinnyNotes.WpfUi.Themes;
 using System.ComponentModel;
-using System.Windows.Media;
 
 namespace PinnyNotes.WpfUi.Models;
 
@@ -18,11 +15,9 @@ public class NoteModel : ObservableObject
         IsPinned = NoteSettings.PinnedByDefault;
 
         ThemeColourScheme = themeColourScheme;
-
-        TransparencyEnabled = (NoteSettings.TransparencyMode != TransparencyMode.Disabled);
     }
 
-    public NoteModel(NoteDto noteDto, NoteSettingsModel NoteSettings)
+    public NoteModel(NoteDto noteDto)
     {
         Id = noteDto.Id;
 
@@ -42,8 +37,6 @@ public class NoteModel : ObservableObject
         IsOpen = noteDto.IsOpen;
 
         ReminderTrigger = noteDto.ReminderTrigger;
-
-        TransparencyEnabled = (NoteSettings.TransparencyMode != TransparencyMode.Disabled);
     }
 
     public int Id { get; set => SetProperty(ref field, value); }
@@ -66,21 +59,6 @@ public class NoteModel : ObservableObject
 
     public DateTime? ReminderTrigger { get; set => SetProperty(ref field, value); }
 
-
-    public nint WindowHandle { get; set; }
-
-    public bool IsFocused { get; set => SetProperty(ref field, value); }
-
-    public bool TransparencyEnabled { get; set => SetProperty(ref field, value); }
-    public double Opacity { get; set => SetProperty(ref field, value); }
-    public bool ShowInTaskbar { get; set => SetProperty(ref field, value); }
-
-    public Brush Background { get; set => SetProperty(ref field, value); } = Brushes.LightGray;
-    public Brush BorderBrush { get; set => SetProperty(ref field, value); } = Brushes.DarkGray;
-    public Brush TitleGridBackground { get; set => SetProperty(ref field, value); } = Brushes.Gray;
-    public Brush TitleGridButtonForeground { get; set => SetProperty(ref field, value); } = Brushes.DarkGray;
-    public Brush ContentTextBoxForeground { get; set => SetProperty(ref field, value); } = Brushes.Black;
-
     public bool IsSaved { get; set => SetProperty(ref field, value); }
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
@@ -91,15 +69,6 @@ public class NoteModel : ObservableObject
         {
             IsSaved = false;
         }
-    }
-
-    public void UpdateBrushes(Palette palette)
-    {
-        Background = new SolidColorBrush(palette.Background);
-        BorderBrush = new SolidColorBrush(palette.Border);
-        TitleGridBackground = new SolidColorBrush(palette.Title);
-        TitleGridButtonForeground = new SolidColorBrush(palette.Button);
-        ContentTextBoxForeground = new SolidColorBrush(palette.Text);
     }
 
     public NoteDto ToDto()

@@ -22,11 +22,11 @@
         Top="{Binding Note.Y}"
         Width="{Binding Note.Width, Mode=TwoWay}"
         Height="{Binding Note.Height, Mode=TwoWay}"
-        AllowsTransparency="{Binding Note.TransparencyEnabled}"
-        Opacity="{Binding Note.Opacity}"
-        ShowInTaskbar="{Binding Note.ShowInTaskbar}"
-        Background="{Binding Note.Background}"
-        BorderBrush="{Binding Note.BorderBrush}"
+        AllowsTransparency="{Binding TransparencyEnabled}"
+        Opacity="{Binding Opacity}"
+        ShowInTaskbar="{Binding ShowInTaskbar}"
+        Background="{Binding Background}"
+        BorderBrush="{Binding BorderBrush}"
         Topmost="{Binding Note.IsPinned}"
 
         d:DataContext="{d:DesignInstance Type=vm:NoteViewModel}"
@@ -73,7 +73,7 @@
                                 Grid.Row="0"
                                 Height="40"
                                 Padding="5,10,5,10"
-                                Background="{Binding Note.TitleGridBackground}"
+                                Background="{Binding TitleGridBackground}"
                                 d:Background="#fef7b1">
 
             <!-- Items added dynamically -->
@@ -104,7 +104,7 @@
         <Grid Grid.Column="0" Grid.Row="1">
             <controls:NoteTextBoxControl BorderThickness="0"
                                          Background="Transparent"
-                                         Foreground="{Binding Note.ContentTextBoxForeground}"
+                                         Foreground="{Binding ContentTextBoxForeground}"
                                          CaretBrush="{Binding Foreground, RelativeSource={RelativeSource Self}}"
                                          FontSize="16"
                                          x:Name="NoteTextBox"

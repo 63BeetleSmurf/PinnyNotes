@@ -12,6 +12,7 @@ using PinnyNotes.WpfUi.Services;
 using PinnyNotes.WpfUi.Themes;
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace PinnyNotes.WpfUi.ViewModels;
@@ -28,6 +29,8 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
 
     private bool _isClosed;
     private bool _isAppClosing;
+
+    private nint _windowHandle;
 
     public NoteViewModel(
         NoteRepository noteRepository,
@@ -46,6 +49,8 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         NoteSettings = _settingsService.NoteSettings;
         EditorSettings = _settingsService.EditorSettings;
 
+        TransparencyEnabled = (NoteSettings.TransparencyMode != TransparencyMode.Disabled);
+
         _saveTimer = new DispatcherTimer
         {
             Interval = TimeSpan.FromSeconds(5)
@@ -58,14 +63,36 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
 
     public NoteModel Note { get; set; } = null!;
 
+    public bool IsFocused
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                UpdateOpacity();
+            }
+        }
+    }
+
+    public bool TransparencyEnabled { get; } // Can't be changed once the window is open
+    public double Opacity { get; private set => SetProperty(ref field, value); }
+    public bool ShowInTaskbar { get; private set => SetProperty(ref field, value); }
+
+    public Brush Background { get; private set => SetProperty(ref field, value); } = Brushes.LightGray;
+    public Brush BorderBrush { get; private set => SetProperty(ref field, value); } = Brushes.DarkGray;
+    public Brush TitleGridBackground { get; private set => SetProperty(ref field, value); } = Brushes.Gray;
+    public Brush TitleGridButtonForeground { get; private set => SetProperty(ref field, value); } = Brushes.DarkGray;
+    public Brush ContentTextBoxForeground { get; private set => SetProperty(ref field, value); } = Brushes.Black;
+
     public string SetReminderMenuHeader
         => (Note.ReminderTrigger is null) ? "Set reminder" : "Update reminder";
 
-    public async Task Initialize(int? noteId = null, NoteModel? parent = null, nint? managementWindowHandle = null)
+    public async Task Initialize(int? noteId = null, NoteModel? parent = null, nint? parentWindowHandle = null)
     {
         if (noteId is null)
         {
-            await CreateNewNote(parent, managementWindowHandle);
+            await CreateNewNote(parent, parentWindowHandle);
         }
         else
         {
@@ -79,7 +106,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
 
     public void OnWindowLoaded(nint windowHandle)
     {
-        Note.WindowHandle = windowHandle;
+        _windowHandle = windowHandle;
         UpdateVisibility();
 
         _saveTimer.Start();
@@ -93,17 +120,17 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         Note.X = left;
         Note.Y = top;
 
-        Rect screenBounds = ScreenHelper.GetCurrentScreenBounds(Note.WindowHandle);
+        Rect screenBounds = ScreenHelper.GetCurrentScreenBounds(_windowHandle);
         Note.GravityX = (left - screenBounds.X < screenBounds.Width / 2) ? 1 : -1;
         Note.GravityY = (top - screenBounds.Y < screenBounds.Height / 2) ? 1 : -1;
     }
 
-    public void UpdateOpacity()
+    private void UpdateOpacity()
     {
         TransparencyMode transparentMode = NoteSettings.TransparencyMode;
         if (transparentMode == TransparencyMode.Disabled)
         {
-            Note.Opacity = 1.0;
+            Opacity = 1.0;
             return;
         }
 
@@ -112,10 +139,10 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         double opaqueOpacity = NoteSettings.OpaqueValue;
         double transparentOpacity = NoteSettings.TransparentValue;
 
-        if ((opaqueWhenFocused && Note.IsFocused) || (transparentMode == TransparencyMode.WhenPinned && !Note.IsPinned))
-            Note.Opacity = opaqueOpacity;
+        if ((opaqueWhenFocused && IsFocused) || (transparentMode == TransparencyMode.WhenPinned && !Note.IsPinned))
+            Opacity = opaqueOpacity;
         else
-            Note.Opacity = transparentOpacity;
+            Opacity = transparentOpacity;
     }
 
     public async Task SaveNote()
@@ -164,11 +191,11 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         return false;
     }
 
-    private async Task CreateNewNote(NoteModel? parent = null, nint? managementWindowHandle = null)
+    private async Task CreateNewNote(NoteModel? parent = null, nint? parentWindowHandle = null)
     {
         Note = new(NoteSettings, _themeService.GetNewNoteColourSchemeName(parent?.ThemeColourScheme));
 
-        InitNotePosition(parent, managementWindowHandle);
+        InitNotePosition(parent, parentWindowHandle);
         UpdateBrushes();
         UpdateOpacity();
 
@@ -183,7 +210,7 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
 
     private async Task LoadNote(int noteId)
     {
-        Note = new(await _noteRepository.GetById((int)noteId), NoteSettings);
+        Note = new(await _noteRepository.GetById(noteId));
 
         UpdateBrushes();
         UpdateOpacity();
@@ -198,17 +225,15 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         await SaveNote();
     }
 
-    private void InitNotePosition(NoteModel? parent = null, nint? managementWindowHandle = null)
+    private void InitNotePosition(NoteModel? parent = null, nint? parentWindowHandle = null)
     {
         int noteMargin = 45;
 
         Point position = new(0, 0);
-        Rect screenBounds;
+        Rect screenBounds = (parentWindowHandle is not null) ? ScreenHelper.GetCurrentScreenBounds((nint)parentWindowHandle) : ScreenHelper.GetPrimaryScreenBounds();
 
         if (parent != null)
         {
-            screenBounds = ScreenHelper.GetCurrentScreenBounds(parent.WindowHandle);
-
             Note.GravityX = parent.GravityX;
             Note.GravityY = parent.GravityY;
 
@@ -218,10 +243,6 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         else
         {
             int screenMargin = 78;
-            if (managementWindowHandle is not null)
-                screenBounds = ScreenHelper.GetCurrentScreenBounds((nint)managementWindowHandle);
-            else
-                screenBounds = ScreenHelper.GetPrimaryScreenBounds();
 
             switch (NoteSettings.StartupPosition)
             {
@@ -304,7 +325,12 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
         _appMetadataService.Metadata.ColourScheme = Note.ThemeColourScheme;
 
         Palette palette = _themeService.GetPalette(Note.ThemeColourScheme, NoteSettings.ColourMode);
-        Note.UpdateBrushes(palette);
+
+        Background = new SolidColorBrush(palette.Background);
+        BorderBrush = new SolidColorBrush(palette.Border);
+        TitleGridBackground = new SolidColorBrush(palette.Title);
+        TitleGridButtonForeground = new SolidColorBrush(palette.Button);
+        ContentTextBoxForeground = new SolidColorBrush(palette.Text);
     }
 
     [RelayCommand]
@@ -335,29 +361,29 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
 
     private void UpdateVisibility()
     {
-        if (Note.WindowHandle == 0)
+        if (_windowHandle == 0)
             return;
 
-        nint exStyle = User32.GetWindowLongPtrW(Note.WindowHandle, GWL.EXSTYLE);
+        nint exStyle = User32.GetWindowLongPtrW(_windowHandle, GWL.EXSTYLE);
 
         switch (NoteSettings.VisibilityMode)
         {
             default:
             case VisibilityMode.ShowInTaskbar:
                 exStyle &= ~WS_EX.TOOLWINDOW;
-                Note.ShowInTaskbar = true;
+                ShowInTaskbar = true;
                 break;
             case VisibilityMode.HideInTaskbar:
                 exStyle &= ~WS_EX.TOOLWINDOW;
-                Note.ShowInTaskbar = false;
+                ShowInTaskbar = false;
                 break;
             case VisibilityMode.HideInTaskbarAndTaskSwitcher:
                 exStyle |= WS_EX.TOOLWINDOW;
-                Note.ShowInTaskbar = false;
+                ShowInTaskbar = false;
                 break;
         }
 
-        _ = User32.SetWindowLongPtrW(Note.WindowHandle, GWL.EXSTYLE, exStyle);
+        _ = User32.SetWindowLongPtrW(_windowHandle, GWL.EXSTYLE, exStyle);
     }
 
     public void Receive(ReminderTriggerMessage message)
@@ -378,9 +404,14 @@ public partial class NoteViewModel : ObservableObject, IRecipient<ReminderTrigge
 
     private void Note_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(Note.ReminderTrigger))
+        switch (e.PropertyName)
         {
-            OnPropertyChanged(nameof(SetReminderMenuHeader));
+            case nameof(NoteModel.IsPinned):
+                UpdateOpacity();
+                break;
+            case nameof(NoteModel.ReminderTrigger):
+                OnPropertyChanged(nameof(SetReminderMenuHeader));
+                break;
         }
     }
 }

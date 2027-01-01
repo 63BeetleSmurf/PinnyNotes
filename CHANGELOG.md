@@ -10,12 +10,16 @@
 ### Changed
 - Use CommunityToolkit.Mvvm
 - Show error when a note can't be opened
+- Code refactor to improve MVVM implementation
 - 
 
 ### Fixed
 - Closed notes staying in memory
 - Minimised windows not being restored when opened
 - Notes closed with Alt+F4 reopening at next start
+- Notes being saved when focus changed
+- Management window previews not updating when colour mode changed
+- Opacity not updating when a note is pinned or unpinned
 - 
 
 

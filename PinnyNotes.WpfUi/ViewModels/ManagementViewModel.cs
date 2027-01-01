@@ -38,6 +38,8 @@ public partial class ManagementViewModel : ObservableObject, IRecipient<NoteActi
         LoadNotes();
 
         _messenger.RegisterAll(this);
+
+        PropertyChangedEventManager.AddHandler(_settingsService.NoteSettings, OnColourModeChanged, nameof(NoteSettingsModel.ColourMode));
     }
 
     public ObservableCollection<NotePreviewModel> NotePreviews { get; } = [];
@@ -201,5 +203,13 @@ public partial class ManagementViewModel : ObservableObject, IRecipient<NoteActi
         _notePreviewIdIndexMap.Clear();
         for (int i = 0; i < NotePreviews.Count; i++)
             _notePreviewIdIndexMap[NotePreviews[i].Id] = i;
+    }
+
+    private void OnColourModeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        foreach (NotePreviewModel notePreview in NotePreviews)
+        {
+            UpdateNotePreviewBrushes(notePreview);
+        }
     }
 }

@@ -151,8 +151,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
 
     private void Window_Activated(object? sender, EventArgs e)
     {
-        _viewModel.Note.IsFocused = true;
-        _viewModel.UpdateOpacity();
+        _viewModel.IsFocused = true;
         ShowTitleBar();
     }
 
@@ -161,8 +160,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
         if (!_viewModel.Note.IsOpen)
             return;
 
-        _viewModel.Note.IsFocused = false;
-        _viewModel.UpdateOpacity();
+        _viewModel.IsFocused = false;
         HideTitleBar();
 
         await _viewModel.SaveNote();
@@ -220,7 +218,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
                         Margin = new Thickness(5, 0, 5, 0)
                     };
                     newNoteButton.Click += NewNoteButton_Click;
-                    newNoteButton.SetBinding(NewNoteButton.IconStrokeProperty, new Binding("Note.TitleGridButtonForeground") { Source = _viewModel });
+                    newNoteButton.SetBinding(NewNoteButton.IconStrokeProperty, new Binding(nameof(NoteViewModel.TitleGridButtonForeground)) { Source = _viewModel });
 
                     TitleBarPanel.Children.Add(newNoteButton);
 
@@ -232,7 +230,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
                         IsChecked = _viewModel.Note.IsPinned,
                         Margin = new Thickness(5, 0, 5, 0)
                     };
-                    pinButton.SetBinding(PinButton.IconFillProperty, new Binding("Note.TitleGridButtonForeground") { Source = _viewModel });
+                    pinButton.SetBinding(PinButton.IconFillProperty, new Binding(nameof(NoteViewModel.TitleGridButtonForeground)) { Source = _viewModel });
                     pinButton.SetBinding(PinButton.IsCheckedProperty, new Binding("Note.IsPinned") { Source = _viewModel, Mode = BindingMode.TwoWay });
 
                     TitleBarPanel.Children.Add(pinButton);
@@ -245,7 +243,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
                         Margin = new Thickness(5, 0, 5, 0)
                     };
                     closeButton.Click += CloseButton_Click;
-                    closeButton.SetBinding(CloseButton.IconStrokeProperty, new Binding("Note.TitleGridButtonForeground") { Source = _viewModel });
+                    closeButton.SetBinding(CloseButton.IconStrokeProperty, new Binding(nameof(NoteViewModel.TitleGridButtonForeground)) { Source = _viewModel });
 
                     TitleBarPanel.Children.Add(closeButton);
 
@@ -257,7 +255,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
                         Margin = new Thickness(5, 0, 5, 0)
                     };
                     minimiseButton.Click += MinimiseButton_Click;
-                    minimiseButton.SetBinding(MinimiseButton.IconStrokeProperty, new Binding("Note.TitleGridButtonForeground") { Source = _viewModel });
+                    minimiseButton.SetBinding(MinimiseButton.IconStrokeProperty, new Binding(nameof(NoteViewModel.TitleGridButtonForeground)) { Source = _viewModel });
 
                     TitleBarPanel.Children.Add(minimiseButton);
 
@@ -269,7 +267,7 @@ public partial class NoteWindow : Window, IRecipient<WindowActionMessage>
                         Margin = new Thickness(5, 0, 5, 0)
                     };
                     maximiseButton.Click += MaximiseButton_Click;
-                    maximiseButton.SetBinding(MaximiseButton.IconStrokeProperty, new Binding("Note.TitleGridButtonForeground") { Source = _viewModel });
+                    maximiseButton.SetBinding(MaximiseButton.IconStrokeProperty, new Binding(nameof(NoteViewModel.TitleGridButtonForeground)) { Source = _viewModel });
 
                     TitleBarPanel.Children.Add(maximiseButton);
 
